@@ -40,36 +40,7 @@ STATE_FILE = Path(os.getenv("BOT_STATE_PATH", "bot_state.json"))
 MESSAGE_TEXT = "щось важливе 🤍"
 BUTTON_TEXT = "відкрити"
 
-INLINE_CARDS: List[Tuple[str, str, str, str, str]] = [
-    (
-        "card_important",
-        "щось важливе 🤍",
-        "надіслати інтерактивне серце у чат",
-        "щось важливе 🤍",
-        "icons/heart.png",
-    ),
-    (
-        "card_remind",
-        "просто нагадати ✨",
-        "коротке тепле нагадування з кнопкою",
-        "просто хотів нагадати, як сильно тебе люблю ✨",
-        "icons/sparkle.png",
-    ),
-    (
-        "card_mood",
-        "для хорошого настрою, кошеня 🌙",
-        "ніжне повідомлення для Полічки",
-        "для хорошого настрою, кошеня 🌙",
-        "icons/moon.png",
-    ),
-    (
-        "card_special",
-        "особливе повідомлення 💌",
-        "запрошення відкрити секретну сторінку",
-        "у мене є для тебе дещо особливе, Полічка 💌",
-        "icons/envelope.png",
-    ),
-]
+BOT_USERNAME_CACHE: Optional[str] = None
 
 COMPLIMENTS: List[str] = [
     "твої очі прекрасні",
@@ -579,32 +550,55 @@ async def cb_mood_item(callback: CallbackQuery, bot: Bot) -> None:
 
 
 @router.inline_query()
-async def handle_inline_query(inline_query: InlineQuery) -> None:
+async def handle_inline_query(inline_query: InlineQuery, bot: Bot) -> None:
+    global BOT_USERNAME_CACHE
+
     mini_app_link = get_required_env("MINI_APP_LINK")
     web_app_base = get_required_env("WEB_APP_URL").rstrip("/")
-    # Inline-режим не підтримує web_app (Telegram повертає BUTTON_TYPE_INVALID),
-    # тому використовуємо url із Direct Link Mini App.
-    keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text=BUTTON_TEXT,
-                    url=mini_app_link,
-                )
-            ]
-        ]
+
+    if not BOT_USERNAME_CACHE:
+        me = await bot.get_me()
+        BOT_USERNAME_CACHE = me.username
+
+    bot_surprises_url = (
+        f"https://t.me/{BOT_USERNAME_CACHE}?start=surprises"
+        if BOT_USERNAME_CACHE
+        else mini_app_link
     )
+
+    # Inline-режим не підтримує web_app (Telegram повертає BUTTON_TYPE_INVALID),
+    # тому використовуємо url для Mini App і для переходу в чат із ботом.
+    cards = [
+        (
+            "card_important",
+            "щось важливе 🤍",
+            "надіслати інтерактивне серце у чат",
+            "щось важливе 🤍",
+            "icons/heart.png",
+            BUTTON_TEXT,
+            mini_app_link,
+        ),
+        (
+            "card_surprises",
+            "ще сюрпризи 🐾",
+            "компліменти, конверти і настрій у боті",
+            "ще сюрпризи 🐾",
+            "icons/moon.png",
+            "відкрити 🐾",
+            bot_surprises_url,
+        ),
+    ]
 
     query_text = (inline_query.query or "").strip().lower()
     matched = [
         card
-        for card in INLINE_CARDS
+        for card in cards
         if not query_text
         or query_text in card[1].lower()
-        or query_text in card[3].lower()
+        or query_text in card[2].lower()
     ]
     if not matched:
-        matched = INLINE_CARDS
+        matched = cards
 
     results: List[InlineQueryResultArticle] = [
         InlineQueryResultArticle(
@@ -617,9 +611,18 @@ async def handle_inline_query(inline_query: InlineQuery) -> None:
             input_message_content=InputTextMessageContent(
                 message_text=message_text,
             ),
-            reply_markup=keyboard,
+            reply_markup=InlineKeyboardMarkup(
+                inline_keyboard=[
+                    [
+                        InlineKeyboardButton(
+                            text=btn_text,
+                            url=target_url,
+                        )
+                    ]
+                ]
+            ),
         )
-        for card_id, title, description, message_text, icon_path in matched
+        for card_id, title, description, message_text, icon_path, btn_text, target_url in matched
     ]
 
     await inline_query.answer(results, cache_time=5, is_personal=True)
@@ -721,6 +724,10 @@ async def main() -> None:
     bot = Bot(token=bot_token)
     dp = Dispatcher()
     dp.include_router(router)
+
+    global BOT_USERNAME_CACHE
+    me = await bot.get_me()
+    BOT_USERNAME_CACHE = me.username
 
     await bot.set_my_commands(
         [
