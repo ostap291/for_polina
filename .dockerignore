@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.env.example
+.venv
+__pycache__
+*.pyc
+bot_state.json
+index.html
+music.mp3
+README.md
