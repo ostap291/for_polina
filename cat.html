@@ -60,7 +60,6 @@
       touch-action: manipulation;
     }
 
-    /* Ambient sky & particles canvas */
     #fx-canvas {
       position: fixed;
       inset: 0;
@@ -70,7 +69,6 @@
       pointer-events: none;
     }
 
-    /* Sleep dimming veil */
     #night-veil {
       position: fixed;
       inset: 0;
@@ -80,7 +78,7 @@
         circle at 50% 48%,
         rgba(228, 150, 166, 0.09) 0%,
         rgba(0, 0, 0, 0.52) 62%,
-        rgba(0, 0, 0, 0.72) 100%
+        rgba(0, 0, 0, 0.74) 100%
       );
       opacity: 0;
       transition: opacity 0.8s ease;
@@ -90,7 +88,6 @@
       opacity: 1;
     }
 
-    /* App layout */
     .app {
       position: relative;
       z-index: 5;
@@ -113,46 +110,48 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .pet-identity {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .pet-name {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
       font-weight: 500;
-      font-size: clamp(26px, 6.8vw, 32px);
+      font-size: clamp(25px, 6.6vw, 31px);
       line-height: 1;
       color: var(--cream);
-      letter-spacing: 0.01em;
     }
 
     .pet-rank {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
-      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .top-pills {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .stat-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      height: 32px;
-      padding: 0 10px;
+      gap: 4px;
+      height: 31px;
+      padding: 0 9px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--rose-soft);
       background: var(--glass);
       border: 1px solid var(--border);
@@ -162,14 +161,14 @@
     }
 
     .stat-pill svg {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       flex-shrink: 0;
     }
 
-    #lamp-btn {
-      width: 32px;
-      height: 32px;
+    .icon-pill-btn {
+      width: 31px;
+      height: 31px;
       padding: 0;
       display: inline-flex;
       align-items: center;
@@ -183,8 +182,13 @@
       transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
     }
 
-    #lamp-btn:active {
-      transform: scale(0.94);
+    .icon-pill-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-pill-btn svg {
+      width: 14px;
+      height: 14px;
     }
 
     body.is-sleeping #lamp-btn {
@@ -193,12 +197,23 @@
       color: var(--cream);
     }
 
-    #lamp-btn svg {
-      width: 14px;
-      height: 14px;
+    #sfx-btn .icon-muted {
+      display: none;
     }
 
-    /* Stage area */
+    #sfx-btn.is-muted {
+      color: rgba(248, 238, 240, 0.42);
+    }
+
+    #sfx-btn.is-muted .icon-unmuted {
+      display: none;
+    }
+
+    #sfx-btn.is-muted .icon-muted {
+      display: block;
+    }
+
+    /* Stage */
     .stage {
       position: relative;
       flex: 1;
@@ -210,7 +225,6 @@
       gap: 6px;
     }
 
-    /* Thought bubble */
     .thought-slot {
       min-height: 34px;
       display: flex;
@@ -240,11 +254,10 @@
       transform: translateY(0);
     }
 
-    /* Cat container */
     .cat-stage-wrap {
       position: relative;
-      width: clamp(200px, 56vw, 256px);
-      height: clamp(178px, 50vw, 224px);
+      width: clamp(210px, 58vw, 264px);
+      height: clamp(186px, 52vw, 234px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -277,11 +290,10 @@
       width: 100%;
       height: 100%;
       overflow: visible;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .cat-body-group {
-      transform-origin: 110px 158px;
+      transform-origin: 110px 160px;
       animation: catBreathe 4.2s ease-in-out infinite;
     }
 
@@ -302,7 +314,7 @@
     }
 
     .cat-tail {
-      transform-origin: 158px 146px;
+      transform-origin: 158px 148px;
       animation: tailSway 4.4s ease-in-out infinite;
     }
 
@@ -315,12 +327,12 @@
     }
 
     .cat-ear-left {
-      transform-origin: 76px 76px;
+      transform-origin: 76px 78px;
       animation: earTwitch 8.5s ease-in-out infinite;
     }
 
     .cat-eyes-normal {
-      transform-origin: 110px 96px;
+      transform-origin: 110px 98px;
       animation: catBlink 4.8s ease-in-out infinite;
     }
 
@@ -417,89 +429,7 @@
       animation: floatUpPop 1.35s ease-out forwards;
     }
 
-    body.is-playing .top-bar {
-      opacity: 0.28;
-      transition: opacity 0.3s ease;
-    }
-
-    /* Mini-game overlay inside stage */
-    #game-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    #game-layer.is-active {
-      pointer-events: auto;
-      opacity: 1;
-    }
-
-    .game-hud {
-      position: fixed;
-      top: max(64px, calc(env(safe-area-inset-top) + 56px));
-      left: 50%;
-      transform: translateX(-50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      padding: 8px 16px;
-      background: rgba(12, 6, 8, 0.9);
-      border: 1px solid rgba(228, 150, 166, 0.42);
-      border-radius: 999px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      white-space: nowrap;
-      color: var(--cream);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-
-    .game-stop-btn {
-      background: transparent;
-      border: none;
-      color: var(--rose);
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      cursor: pointer;
-      padding-left: 6px;
-      border-left: 1px solid var(--border);
-    }
-
-    .game-orb {
-      position: fixed;
-      width: 52px;
-      height: 52px;
-      margin-left: -26px;
-      margin-top: -26px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: orbPop 0.25s ease-out;
-      touch-action: manipulation;
-    }
-
-    .game-orb-core {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: radial-gradient(
-        circle,
-        #fff7f9 0%,
-        #f4d5dc 35%,
-        rgba(228, 150, 166, 0.55) 68%,
-        rgba(228, 150, 166, 0) 100%
-      );
-      box-shadow: 0 0 18px rgba(228, 150, 166, 0.65);
-      animation: orbPulse 0.9s ease-in-out infinite;
-    }
-
-    /* Stats panel */
+    /* Stats & dock */
     .bottom-section {
       display: flex;
       flex-direction: column;
@@ -584,7 +514,6 @@
       transition: width 0.45s ease;
     }
 
-    /* Action dock */
     .dock {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -621,12 +550,192 @@
       color: var(--rose);
     }
 
-    /* Bottom sheet drawers */
+    /* Dedicated full-screen Catch Treats mini-game */
+    #game-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #000000;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      touch-action: none;
+    }
+
+    #game-screen.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .game-topbar {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        10px
+        max(16px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .game-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(14, 7, 10, 0.86);
+      border: 1px solid rgba(228, 150, 166, 0.28);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--cream);
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+
+    .game-combo {
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .game-hearts {
+      color: var(--rose);
+      letter-spacing: 2px;
+      font-size: 13px;
+    }
+
+    #game-exit-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--rose-soft);
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    #game-hint-banner {
+      position: fixed;
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 64;
+      font-size: 11px;
+      color: rgba(248, 238, 240, 0.42);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    #game-summary {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    #game-summary.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .summary-card {
+      width: 100%;
+      max-width: 320px;
+      padding: 24px 20px;
+      background: #0d070a;
+      border: 1px solid rgba(228, 150, 166, 0.34);
+      border-radius: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .summary-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 28px;
+      color: var(--cream);
+    }
+
+    .summary-reward {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      color: var(--rose);
+    }
+
+    .summary-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .summary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .summary-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .summary-btn.is-primary {
+      border-color: rgba(228, 150, 166, 0.55);
+      background: rgba(228, 150, 166, 0.16);
+      color: var(--cream);
+    }
+
+    /* Drawers */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.65);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.28s ease;
@@ -644,10 +753,10 @@
       z-index: 45;
       width: 100%;
       max-width: 480px;
-      max-height: 72dvh;
+      max-height: 76dvh;
       overflow-y: auto;
       background: #0b0608;
-      border-top: 1px solid rgba(228, 150, 166, 0.25);
+      border-top: 1px solid rgba(228, 150, 166, 0.26);
       border-radius: 22px 22px 0 0;
       padding: 16px 16px max(22px, calc(env(safe-area-inset-bottom) + 14px));
       transform: translate(-50%, 105%);
@@ -662,7 +771,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
     }
 
     .sheet-title {
@@ -671,6 +787,12 @@
       font-weight: 500;
       font-size: 24px;
       color: var(--cream);
+    }
+
+    .sheet-balance {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--rose);
     }
 
     .sheet-close {
@@ -685,6 +807,37 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .cat-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .cat-tab.is-active {
+      border-color: rgba(228, 150, 166, 0.58);
+      background: rgba(228, 150, 166, 0.14);
+      color: var(--cream);
     }
 
     .food-list,
@@ -703,7 +856,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 13px;
+      padding: 11px 12px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -719,12 +872,12 @@
     }
 
     .item-card.is-equipped {
-      border-color: rgba(228, 150, 166, 0.62);
-      background: rgba(228, 150, 166, 0.1);
+      border-color: rgba(228, 150, 166, 0.65);
+      background: rgba(228, 150, 166, 0.11);
     }
 
     .item-card.is-locked {
-      opacity: 0.72;
+      opacity: 0.7;
     }
 
     .item-info {
@@ -734,13 +887,13 @@
     }
 
     .item-name {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--cream);
     }
 
     .item-desc {
-      font-size: 11px;
+      font-size: 10.8px;
       color: var(--muted);
     }
 
@@ -811,130 +964,57 @@
     }
 
     @keyframes catBreathe {
-      0%, 100% {
-        transform: scale(1, 1);
-      }
-      50% {
-        transform: scale(1.018, 0.986);
-      }
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.018, 0.986); }
     }
 
     @keyframes catSleepBreathe {
-      0%, 100% {
-        transform: scale(1.02, 0.94) translateY(6px);
-      }
-      50% {
-        transform: scale(1.04, 0.92) translateY(7px);
-      }
+      0%, 100% { transform: scale(1.02, 0.94) translateY(6px); }
+      50% { transform: scale(1.04, 0.92) translateY(7px); }
     }
 
     @keyframes catBounce {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-      }
-      50% {
-        transform: translateY(-7px) scale(1.03, 0.97);
-      }
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03, 0.97); }
     }
 
     @keyframes catWiggle {
-      0%, 100% {
-        transform: rotate(0deg);
-      }
-      25% {
-        transform: rotate(-4deg);
-      }
-      75% {
-        transform: rotate(4deg);
-      }
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
     }
 
     @keyframes catEatNod {
-      0%, 100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(4px) scale(1.02, 0.97);
-      }
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px) scale(1.02, 0.97); }
     }
 
     @keyframes tailSway {
-      0%, 100% {
-        transform: rotate(-5deg);
-      }
-      50% {
-        transform: rotate(10deg);
-      }
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(10deg); }
     }
 
     @keyframes earTwitch {
-      0%, 93%, 100% {
-        transform: rotate(0deg);
-      }
-      95% {
-        transform: rotate(-7deg);
-      }
-      97% {
-        transform: rotate(2deg);
-      }
+      0%, 93%, 100% { transform: rotate(0deg); }
+      95% { transform: rotate(-7deg); }
+      97% { transform: rotate(2deg); }
     }
 
     @keyframes catBlink {
-      0%, 92%, 100% {
-        transform: scaleY(1);
-      }
-      96% {
-        transform: scaleY(0.08);
-      }
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
     }
 
     @keyframes zzzFloat {
-      0% {
-        opacity: 0;
-        transform: translate(0, 8px) scale(0.85);
-      }
-      35% {
-        opacity: 0.8;
-      }
-      100% {
-        opacity: 0;
-        transform: translate(12px, -22px) scale(1.06);
-      }
+      0% { opacity: 0; transform: translate(0, 8px) scale(0.85); }
+      35% { opacity: 0.8; }
+      100% { opacity: 0; transform: translate(12px, -22px) scale(1.06); }
     }
 
     @keyframes floatUpPop {
-      0% {
-        opacity: 0;
-        transform: translate(-50%, -20%) scale(0.9);
-      }
-      22% {
-        opacity: 1;
-        transform: translate(-50%, -55%) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -145%) scale(0.96);
-      }
-    }
-
-    @keyframes orbPop {
-      from {
-        transform: scale(0.3);
-        opacity: 0;
-      }
-      to {
-        transform: scale(1);
-        opacity: 1;
-      }
-    }
-
-    @keyframes orbPulse {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.16);
-      }
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.9); }
+      22% { opacity: 1; transform: translate(-50%, -55%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -145%) scale(0.96); }
     }
   </style>
 </head>
@@ -955,7 +1035,7 @@
             <path d="M18 12c-2.5 3.2-6 4.5-9.5 3.5L4 17l1.5-5L4 7l4.5 1.5C12 7.5 15.5 8.8 18 12z" />
             <circle cx="14.2" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
           </svg>
-          <span id="fish-count">0</span>
+          <span id="fish-count">30</span>
         </div>
 
         <div class="stat-pill" aria-label="Днів поспіль">
@@ -965,7 +1045,19 @@
           <span id="streak-count">1</span>
         </div>
 
-        <button id="lamp-btn" type="button" aria-label="Нічник і сон">
+        <button class="icon-pill-btn" id="sfx-btn" type="button" aria-label="Звуки мурчання і нявчання">
+          <svg class="icon-unmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          </svg>
+          <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" />
+            <line x1="21" y1="9" x2="15" y2="15" />
+            <line x1="15" y1="9" x2="21" y2="15" />
+          </svg>
+        </button>
+
+        <button class="icon-pill-btn" id="lamp-btn" type="button" aria-label="Нічник і сон">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 14.5A8 8 0 1 1 9.5 4a6.4 6.4 0 0 0 10.5 10.5z" />
           </svg>
@@ -982,208 +1074,312 @@
         <div class="cat-aura" aria-hidden="true"></div>
         <span class="sleep-zzz" aria-hidden="true">zZz</span>
 
-        <svg id="zefirka-svg" viewBox="0 0 220 190" fill="none" aria-label="Киця Зіфірка">
-          <!-- Ground soft shadow -->
-          <ellipse cx="110" cy="166" rx="56" ry="9" fill="rgba(228, 150, 166, 0.08)" />
+        <svg id="zefirka-svg" viewBox="0 0 220 198" fill="none" aria-label="Киця Зіфірка">
+          <ellipse cx="110" cy="170" rx="58" ry="9" fill="rgba(228, 150, 166, 0.08)" />
 
-          <!-- Animated tail -->
+          <!-- BACK ACCESSORIES (rendered behind body) -->
+          <g class="cat-acc" id="acc-wings">
+            <path
+              d="M66 118 C36 96, 22 114, 34 134 C24 142, 36 154, 52 146 C44 156, 56 162, 68 148 Z"
+              fill="rgba(248, 238, 240, 0.14)"
+              stroke="#f4d5dc"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M154 118 C184 96, 198 114, 186 134 C196 142, 184 154, 168 146 C176 156, 164 162, 152 148 Z"
+              fill="rgba(248, 238, 240, 0.14)"
+              stroke="#f4d5dc"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <g class="cat-acc" id="acc-cape">
+            <path
+              d="M74 118 C52 132, 42 154, 48 168 C68 172, 152 172, 172 168 C178 154, 168 132, 146 118 Z"
+              fill="rgba(163, 59, 82, 0.72)"
+              stroke="#f4d5dc"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <!-- Tail -->
           <path
             class="cat-tail"
-            d="M156 146 C188 144, 200 116, 188 94 C180 80, 166 86, 171 100"
+            d="M156 148 C188 146, 200 118, 188 96 C180 82, 166 88, 171 102"
             stroke="rgba(228, 150, 166, 0.8)"
             stroke-width="6"
             stroke-linecap="round"
           />
 
           <g class="cat-body-group">
-            <!-- Halo star accessory -->
+            <!-- Halo star -->
             <g class="cat-acc" id="acc-star_halo">
               <path
-                d="M110 24 Q112 39 127 41 Q112 43 110 58 Q108 43 93 41 Q108 39 110 24 Z"
-                fill="rgba(248, 238, 240, 0.16)"
+                d="M110 22 Q112 37 127 39 Q112 41 110 56 Q108 41 93 39 Q108 37 110 22 Z"
+                fill="rgba(248, 238, 240, 0.18)"
                 stroke="#f4d5dc"
                 stroke-width="2"
                 stroke-linejoin="round"
               />
+              <circle cx="84" cy="39" r="2.2" fill="#e496a6" />
+              <circle cx="136" cy="39" r="2.2" fill="#e496a6" />
             </g>
 
-            <!-- Crown accessory -->
+            <!-- Crown -->
             <g class="cat-acc" id="acc-crown">
               <path
-                d="M89 65 L93 46 L103 55 L110 42 L117 55 L127 46 L131 65 Z"
-                fill="rgba(244, 213, 220, 0.22)"
+                d="M88 67 L92 46 L103 56 L110 42 L117 56 L128 46 L132 67 Z"
+                fill="rgba(244, 213, 220, 0.24)"
                 stroke="#f4d5dc"
                 stroke-width="2.3"
                 stroke-linejoin="round"
               />
-              <circle cx="110" cy="40" r="2.2" fill="#f8eef0" />
+              <circle cx="110" cy="40" r="2.5" fill="#f8eef0" />
+              <circle cx="92" cy="44" r="1.8" fill="#e496a6" />
+              <circle cx="128" cy="44" r="1.8" fill="#e496a6" />
             </g>
 
             <!-- Left ear -->
             <g class="cat-ear-left">
               <path
-                d="M72 82 L66 44 L94 64"
+                d="M72 84 L66 46 L94 66"
                 fill="rgba(228, 150, 166, 0.11)"
                 stroke="#e496a6"
                 stroke-width="3.2"
                 stroke-linejoin="round"
               />
-              <path d="M75 74 L72 54 L87 65" fill="rgba(228, 150, 166, 0.24)" />
+              <path d="M75 76 L72 56 L87 67" fill="rgba(228, 150, 166, 0.24)" />
             </g>
 
             <!-- Right ear -->
             <g>
               <path
-                d="M148 82 L154 44 L126 64"
+                d="M148 84 L154 46 L126 66"
                 fill="rgba(228, 150, 166, 0.11)"
                 stroke="#e496a6"
                 stroke-width="3.2"
                 stroke-linejoin="round"
               />
-              <path d="M145 74 L148 54 L133 65" fill="rgba(228, 150, 166, 0.24)" />
+              <path d="M145 76 L148 56 L133 67" fill="rgba(228, 150, 166, 0.24)" />
             </g>
 
-            <!-- Pink bow accessory on right ear -->
+            <!-- French beret -->
+            <g class="cat-acc" id="acc-beret">
+              <path
+                d="M76 66 C74 44, 118 36, 140 54 C146 60, 142 68, 134 69 C116 66, 92 66, 76 66 Z"
+                fill="rgba(184, 68, 92, 0.88)"
+                stroke="#f4d5dc"
+                stroke-width="2.1"
+                stroke-linejoin="round"
+              />
+              <path d="M106 44 Q109 36 114 39" stroke="#f4d5dc" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Starry witch hat -->
+            <g class="cat-acc" id="acc-witch_hat">
+              <ellipse cx="110" cy="65" rx="46" ry="9" fill="#180a10" stroke="#e496a6" stroke-width="2.2" />
+              <path
+                d="M84 64 L106 16 L136 64 Z"
+                fill="#180a10"
+                stroke="#e496a6"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+              />
+              <path d="M90 54 Q110 58 130 54" stroke="#f4d5dc" stroke-width="3" stroke-linecap="round" />
+              <circle cx="109" cy="40" r="2.2" fill="#f4d5dc" />
+            </g>
+
+            <!-- Pink bow on right ear -->
             <g class="cat-acc" id="acc-bow">
               <path
-                d="M144 58 C134 48, 128 58, 138 66 C128 72, 136 80, 145 70 C156 80, 164 70, 153 64 C162 56, 154 46, 144 58 Z"
-                fill="rgba(228, 150, 166, 0.85)"
+                d="M144 60 C134 50, 128 60, 138 68 C128 74, 136 82, 145 72 C156 82, 164 72, 153 66 C162 58, 154 48, 144 60 Z"
+                fill="rgba(228, 150, 166, 0.88)"
                 stroke="#f8eef0"
                 stroke-width="1.6"
                 stroke-linejoin="round"
               />
-              <circle cx="145" cy="63" r="3.4" fill="#f8eef0" />
+              <circle cx="145" cy="65" r="3.4" fill="#f8eef0" />
             </g>
 
-            <!-- Main cozy body + head silhouette -->
+            <!-- Main body + head -->
             <path
-              d="M66 156 C58 134, 62 104, 72 84 C79 68, 93 61, 110 61 C127 61, 141 68, 148 84 C158 104, 162 134, 154 156 C142 164, 78 164, 66 156 Z"
+              d="M66 158 C58 136, 62 106, 72 86 C79 70, 93 63, 110 63 C127 63, 141 70, 148 86 C158 106, 162 136, 154 158 C142 166, 78 166, 66 158 Z"
               fill="#0e0609"
               stroke="#e496a6"
               stroke-width="3.2"
               stroke-linejoin="round"
             />
 
-            <!-- Soft chest belly fluff -->
-            <ellipse cx="110" cy="137" rx="24" ry="18" fill="rgba(228, 150, 166, 0.08)" />
+            <!-- Flower crown -->
+            <g class="cat-acc" id="acc-flower_crown">
+              <path d="M77 77 Q110 66 143 77" stroke="rgba(228, 150, 166, 0.7)" stroke-width="2" stroke-linecap="round" />
+              <circle cx="88" cy="73" r="5.2" fill="#d9758a" stroke="#f8eef0" stroke-width="1.2" />
+              <circle cx="110" cy="69" r="6" fill="#e496a6" stroke="#f8eef0" stroke-width="1.3" />
+              <circle cx="132" cy="73" r="5.2" fill="#d9758a" stroke="#f8eef0" stroke-width="1.2" />
+              <circle cx="88" cy="73" r="1.6" fill="#f8eef0" />
+              <circle cx="110" cy="69" r="2" fill="#f8eef0" />
+              <circle cx="132" cy="73" r="1.6" fill="#f8eef0" />
+            </g>
 
-            <!-- Cozy scarf accessory -->
+            <!-- Sleep mask pushed onto forehead -->
+            <g class="cat-acc" id="acc-sleep_mask">
+              <path
+                d="M81 78 C84 71, 102 71, 110 75 C118 71, 136 71, 139 78 C140 84, 128 87, 110 83 C92 87, 80 84, 81 78 Z"
+                fill="rgba(228, 150, 166, 0.85)"
+                stroke="#f8eef0"
+                stroke-width="1.5"
+              />
+              <path d="M90 78 Q94 81 98 78 M122 78 Q126 81 130 78" stroke="#0e0609" stroke-width="1.6" stroke-linecap="round" />
+            </g>
+
+            <!-- Soft belly fluff -->
+            <ellipse cx="110" cy="139" rx="24" ry="18" fill="rgba(228, 150, 166, 0.08)" />
+
+            <!-- Neckwear: scarf -->
             <g class="cat-acc" id="acc-scarf">
               <path
-                d="M73 116 Q110 128 147 116 Q150 125 145 129 Q110 140 75 129 Q70 125 73 116 Z"
-                fill="rgba(201, 93, 116, 0.82)"
+                d="M73 118 Q110 130 147 118 Q150 127 145 131 Q110 142 75 131 Q70 127 73 118 Z"
+                fill="rgba(201, 93, 116, 0.86)"
                 stroke="#f4d5dc"
                 stroke-width="1.8"
                 stroke-linejoin="round"
               />
               <path
-                d="M124 127 L132 150 L144 146 L138 125 Z"
-                fill="rgba(201, 93, 116, 0.82)"
+                d="M124 129 L132 152 L144 148 L138 127 Z"
+                fill="rgba(201, 93, 116, 0.86)"
                 stroke="#f4d5dc"
                 stroke-width="1.6"
                 stroke-linejoin="round"
               />
             </g>
 
-            <!-- Heart collar accessory -->
+            <!-- Neckwear: heart collar -->
             <g class="cat-acc" id="acc-heart_collar">
+              <path d="M76 120 Q110 131 144 120" stroke="#f4d5dc" stroke-width="2.6" stroke-linecap="round" />
               <path
-                d="M76 118 Q110 129 144 118"
-                stroke="#f4d5dc"
-                stroke-width="2.6"
-                stroke-linecap="round"
-              />
-              <path
-                d="M110 138 C109 138 100 132 100 126 C100 123 102.5 121 105.5 121 C107.5 121 109.2 122.2 110 124 C110.8 122.2 112.5 121 114.5 121 C117.5 121 120 123 120 126 C120 132 111 138 110 138 Z"
+                d="M110 140 C109 140 100 134 100 128 C100 125 102.5 123 105.5 123 C107.5 123 109.2 124.2 110 126 C110.8 124.2 112.5 123 114.5 123 C117.5 123 120 125 120 128 C120 134 111 140 110 140 Z"
                 fill="#e496a6"
                 stroke="#f8eef0"
                 stroke-width="1.2"
               />
             </g>
 
-            <!-- Normal awake eyes -->
+            <!-- Neckwear: bowtie -->
+            <g class="cat-acc" id="acc-bowtie">
+              <path d="M78 121 Q110 128 142 121" stroke="rgba(244, 213, 220, 0.65)" stroke-width="2" stroke-linecap="round" />
+              <path
+                d="M110 126 L94 118 L94 134 Z M110 126 L126 118 L126 134 Z"
+                fill="#e496a6"
+                stroke="#f8eef0"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <circle cx="110" cy="126" r="3.4" fill="#f8eef0" />
+            </g>
+
+            <!-- Neckwear: pearl necklace -->
+            <g class="cat-acc" id="acc-pearl_necklace" fill="#f8eef0" stroke="rgba(228,150,166,0.55)" stroke-width="0.8">
+              <circle cx="81" cy="121" r="3.3" />
+              <circle cx="90" cy="124.5" r="3.5" />
+              <circle cx="100" cy="126.8" r="3.6" />
+              <circle cx="110" cy="127.6" r="3.9" />
+              <circle cx="120" cy="126.8" r="3.6" />
+              <circle cx="130" cy="124.5" r="3.5" />
+              <circle cx="139" cy="121" r="3.3" />
+            </g>
+
+            <!-- Eyes -->
             <g class="cat-eyes-normal">
-              <circle cx="94" cy="95" r="4.6" fill="#f8eef0" />
-              <circle cx="126" cy="95" r="4.6" fill="#f8eef0" />
-              <circle cx="95.6" cy="93.4" r="1.5" fill="#000000" />
-              <circle cx="127.6" cy="93.4" r="1.5" fill="#000000" />
+              <circle cx="94" cy="97" r="4.6" fill="#f8eef0" />
+              <circle cx="126" cy="97" r="4.6" fill="#f8eef0" />
+              <circle cx="95.6" cy="95.4" r="1.5" fill="#000000" />
+              <circle cx="127.6" cy="95.4" r="1.5" fill="#000000" />
             </g>
 
-            <!-- Happy squinting eyes -->
             <g class="cat-eyes-happy" stroke="#f8eef0" stroke-width="3" stroke-linecap="round">
-              <path d="M86 97 Q94 88 102 97" />
-              <path d="M118 97 Q126 88 134 97" />
+              <path d="M86 99 Q94 90 102 99" />
+              <path d="M118 99 Q126 90 134 99" />
             </g>
 
-            <!-- Sleepy closed eyes -->
             <g class="cat-eyes-sleep" stroke="rgba(244, 213, 220, 0.8)" stroke-width="2.6" stroke-linecap="round">
-              <path d="M87 95 Q94 102 101 95" />
-              <path d="M119 95 Q126 102 133 95" />
+              <path d="M87 97 Q94 104 101 97" />
+              <path d="M119 97 Q126 104 133 97" />
             </g>
 
-            <!-- Hungry pleading eyes -->
             <g class="cat-eyes-hungry">
-              <circle cx="94" cy="96" r="5.6" fill="#f8eef0" />
-              <circle cx="126" cy="96" r="5.6" fill="#f8eef0" />
-              <circle cx="95.5" cy="94" r="2.2" fill="#e496a6" />
-              <circle cx="127.5" cy="94" r="2.2" fill="#e496a6" />
-              <path d="M86 87 L98 89 M134 87 L122 89" stroke="#e496a6" stroke-width="2" stroke-linecap="round" />
+              <circle cx="94" cy="98" r="5.6" fill="#f8eef0" />
+              <circle cx="126" cy="98" r="5.6" fill="#f8eef0" />
+              <circle cx="95.5" cy="96" r="2.2" fill="#e496a6" />
+              <circle cx="127.5" cy="96" r="2.2" fill="#e496a6" />
+              <path d="M86 89 L98 91 M134 89 L122 91" stroke="#e496a6" stroke-width="2" stroke-linecap="round" />
             </g>
 
-            <!-- Playful bite eyes -->
             <g class="cat-eyes-playful" stroke="#f8eef0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M87 91 L97 95 L87 99" />
-              <path d="M133 91 L123 95 L133 99" />
+              <path d="M87 93 L97 97 L87 101" />
+              <path d="M133 93 L123 97 L133 101" />
             </g>
 
-            <!-- Glasses accessory -->
+            <!-- Eyewear: round glasses -->
             <g class="cat-acc" id="acc-glasses" stroke="#f4d5dc" stroke-width="2.2">
-              <circle cx="94" cy="95" r="11" fill="rgba(228, 150, 166, 0.1)" />
-              <circle cx="126" cy="95" r="11" fill="rgba(228, 150, 166, 0.1)" />
-              <line x1="105" y1="95" x2="115" y2="95" />
-              <line x1="75" y1="92" x2="83" y2="94" />
-              <line x1="145" y1="92" x2="137" y2="94" />
+              <circle cx="94" cy="97" r="11" fill="rgba(228, 150, 166, 0.1)" />
+              <circle cx="126" cy="97" r="11" fill="rgba(228, 150, 166, 0.1)" />
+              <line x1="105" y1="97" x2="115" y2="97" />
+              <line x1="75" y1="94" x2="83" y2="96" />
+              <line x1="145" y1="94" x2="137" y2="96" />
             </g>
 
-            <!-- Rosy cheeks -->
+            <!-- Eyewear: heart glasses -->
+            <g class="cat-acc" id="acc-heart_glasses" stroke="#f4d5dc" stroke-width="2.1">
+              <path
+                d="M94 108 C93 108 82 100 82 93 C82 88.5 85.5 86 89 86 C91.5 86 93.2 87.5 94 89.5 C94.8 87.5 96.5 86 99 86 C102.5 86 106 88.5 106 93 C106 100 95 108 94 108 Z"
+                fill="rgba(228, 150, 166, 0.22)"
+              />
+              <path
+                d="M126 108 C125 108 114 100 114 93 C114 88.5 117.5 86 121 86 C123.5 86 125.2 87.5 126 89.5 C126.8 87.5 128.5 86 131 86 C134.5 86 138 88.5 138 93 C138 100 127 108 126 108 Z"
+                fill="rgba(228, 150, 166, 0.22)"
+              />
+              <line x1="106" y1="94" x2="114" y2="94" />
+            </g>
+
+            <!-- Blush, nose, mouth, whiskers -->
             <g class="cat-blush" fill="rgba(228, 150, 166, 0.45)">
-              <ellipse cx="81" cy="104" rx="7" ry="3.8" />
-              <ellipse cx="139" cy="104" rx="7" ry="3.8" />
+              <ellipse cx="81" cy="106" rx="7" ry="3.8" />
+              <ellipse cx="139" cy="106" rx="7" ry="3.8" />
             </g>
 
-            <!-- Nose and gentle cat smile -->
-            <path d="M107 103 L113 103 L110 106.5 Z" fill="#e496a6" />
+            <path d="M107 105 L113 105 L110 108.5 Z" fill="#e496a6" />
             <path
-              d="M103 109 Q106.5 113 110 109 Q113.5 113 117 109"
+              d="M103 111 Q106.5 115 110 111 Q113.5 115 117 111"
               stroke="rgba(248, 238, 240, 0.78)"
               stroke-width="2"
               stroke-linecap="round"
             />
-            <ellipse class="cat-mouth-open" cx="110" cy="112.5" rx="4.2" ry="3.4" fill="#d9758a" />
+            <ellipse class="cat-mouth-open" cx="110" cy="114.5" rx="4.2" ry="3.4" fill="#d9758a" />
 
-            <!-- Whiskers -->
             <g stroke="rgba(228, 150, 166, 0.5)" stroke-width="1.7" stroke-linecap="round">
-              <line x1="56" y1="99" x2="73" y2="101" />
-              <line x1="55" y1="108" x2="73" y2="107" />
-              <line x1="164" y1="99" x2="147" y2="101" />
-              <line x1="165" y1="108" x2="147" y2="107" />
+              <line x1="56" y1="101" x2="73" y2="103" />
+              <line x1="55" y1="110" x2="73" y2="109" />
+              <line x1="164" y1="101" x2="147" y2="103" />
+              <line x1="165" y1="110" x2="147" y2="109" />
             </g>
 
-            <!-- Paws resting -->
+            <!-- Paws -->
             <g stroke="#e496a6" stroke-width="2.6" stroke-linecap="round">
-              <path d="M88 160 C88 151, 99 151, 99 160" fill="#0e0609" />
-              <path d="M121 160 C121 151, 132 151, 132 160" fill="#0e0609" />
+              <path d="M88 162 C88 153, 99 153, 99 162" fill="#0e0609" />
+              <path d="M121 162 C121 153, 132 153, 132 162" fill="#0e0609" />
             </g>
 
-            <!-- Playful raised paws for belly bite -->
             <g class="cat-paws-up" stroke="#f4d5dc" stroke-width="2.6" stroke-linecap="round">
-              <path d="M83 128 C78 120, 88 114, 93 124" fill="#180a0f" />
-              <path d="M137 128 C142 120, 132 114, 127 124" fill="#180a0f" />
+              <path d="M83 130 C78 122, 88 116, 93 126" fill="#180a0f" />
+              <path d="M137 130 C142 122, 132 116, 127 126" fill="#180a0f" />
             </g>
 
             <!-- Interactive zones -->
-            <ellipse id="cat-head-zone" cx="110" cy="86" rx="46" ry="34" fill="transparent" />
-            <ellipse id="cat-belly-zone" cx="110" cy="138" rx="40" ry="26" fill="transparent" />
+            <ellipse id="cat-head-zone" cx="110" cy="88" rx="46" ry="34" fill="transparent" />
+            <ellipse id="cat-belly-zone" cx="110" cy="140" rx="40" ry="26" fill="transparent" />
           </g>
         </svg>
       </div>
@@ -1220,7 +1416,7 @@
         </div>
 
         <div class="xp-row">
-          <span id="xp-label">любов · 0 / 100</span>
+          <span id="xp-label">любов · 0 / 80</span>
           <div class="xp-track"><div class="xp-fill" id="bar-xp" style="width: 0%"></div></div>
         </div>
       </div>
@@ -1259,21 +1455,44 @@
     </section>
   </div>
 
-  <!-- Mini-game layer -->
-  <div id="game-layer" aria-hidden="true">
-    <div class="game-hud">
-      <span>вогники: <strong id="game-score">0</strong></span>
-      <span>час: <strong id="game-time">20</strong>с</span>
-      <button class="game-stop-btn" id="game-stop" type="button">вийти</button>
+  <!-- Full-screen dedicated Catch the Treats mini-game -->
+  <section id="game-screen" aria-hidden="true">
+    <canvas id="game-canvas"></canvas>
+    <div class="game-topbar">
+      <div class="game-chip">
+        <span>+<strong id="game-earned">0</strong> 🐟</span>
+        <span class="game-combo" id="game-combo"></span>
+      </div>
+      <div class="game-chip">
+        <span id="game-timer">30с</span>
+        <span class="game-hearts" id="game-hearts">♥♥♥</span>
+      </div>
+      <button id="game-exit-btn" type="button">вийти</button>
     </div>
-  </div>
+    <div id="game-hint-banner">водь пальцем, щоб ловити рибки й зефірки · уникай крапель</div>
+
+    <div id="game-summary" aria-hidden="true">
+      <div class="summary-card">
+        <div class="summary-title" id="summary-title">чудова гра!</div>
+        <div class="summary-reward" id="summary-reward">+0 🐟</div>
+        <div class="summary-sub" id="summary-sub"></div>
+        <div class="summary-actions">
+          <button class="summary-btn is-primary" id="game-again-btn" type="button">ще раз</button>
+          <button class="summary-btn" id="game-done-btn" type="button">до зіфірки</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Drawers -->
   <div class="sheet-backdrop" id="sheet-backdrop"></div>
 
   <div class="sheet" id="sheet-food" aria-hidden="true">
     <div class="sheet-head">
-      <div class="sheet-title">меню зіфірки</div>
+      <div class="sheet-title-wrap">
+        <div class="sheet-title">меню зіфірки</div>
+        <div class="sheet-balance" id="food-balance">30 🐟</div>
+      </div>
       <button class="sheet-close" data-close type="button" aria-label="Закрити">×</button>
     </div>
     <div class="food-list" id="food-list"></div>
@@ -1281,9 +1500,13 @@
 
   <div class="sheet" id="sheet-wardrobe" aria-hidden="true">
     <div class="sheet-head">
-      <div class="sheet-title">шафа аксесуарів</div>
+      <div class="sheet-title-wrap">
+        <div class="sheet-title">шафа зіфірки</div>
+        <div class="sheet-balance" id="wardrobe-balance">30 🐟</div>
+      </div>
       <button class="sheet-close" data-close type="button" aria-label="Закрити">×</button>
     </div>
+    <div class="cat-tabs" id="wardrobe-tabs"></div>
     <div class="wardrobe-grid" id="wardrobe-grid"></div>
   </div>
 
@@ -1319,57 +1542,118 @@
         'найрідніша зіфірка'
       ];
 
+      // 12 real cat meow & purr recordings (normalized iOS-ready m4a)
+      const MEOW_SOUNDS = [
+        './sounds/meow_1.m4a',
+        './sounds/meow_2.m4a',
+        './sounds/meow_3.m4a',
+        './sounds/meow_4.m4a',
+        './sounds/meow_5.m4a',
+        './sounds/meow_6.m4a',
+        './sounds/meow_7.m4a'
+      ];
+
+      const PURR_SOUNDS = [
+        './sounds/purr_1.m4a',
+        './sounds/purr_2.m4a',
+        './sounds/purr_3.m4a',
+        './sounds/purr_4.m4a',
+        './sounds/purr_5.m4a'
+      ];
+
+      // Paid food menu
       const FOODS = [
         {
-          id: 'fish',
-          name: 'свіжа рибка',
-          desc: '+28% ситість · +6% щастя',
-          cost: 0,
-          hunger: 28,
-          happy: 6,
+          id: 'kibble',
+          name: 'хрусткий корм',
+          desc: '+18% ситість · +4% щастя',
+          cost: 5,
+          hunger: 18,
+          happy: 4,
           energy: 2,
-          xp: 10,
-          thought: 'ням-ням, яка смачна рибка 🤍'
+          xp: 6,
+          thought: 'хрум-хрум, смачненько 🐾'
         },
         {
           id: 'milk',
           name: 'тепле молочко',
-          desc: '+14% ситість · +22% енергія',
-          cost: 0,
+          desc: '+14% ситість · +26% енергія · +8% щастя',
+          cost: 8,
           hunger: 14,
           happy: 8,
-          energy: 22,
-          xp: 10,
+          energy: 26,
+          xp: 9,
           thought: 'молочко тепле і затишне...'
+        },
+        {
+          id: 'fish',
+          name: 'свіжа рибка',
+          desc: '+32% ситість · +14% щастя',
+          cost: 12,
+          hunger: 32,
+          happy: 14,
+          energy: 4,
+          xp: 12,
+          thought: 'ням-ням, яка свіжа рибка 🤍'
+        },
+        {
+          id: 'salmon',
+          name: 'філе лосося',
+          desc: '+48% ситість · +22% щастя · +10% енергія',
+          cost: 18,
+          hunger: 48,
+          happy: 22,
+          energy: 10,
+          xp: 18,
+          thought: 'ммм... лосось просто рай, любіма!'
         },
         {
           id: 'zefir',
           name: 'рожева зефірка',
-          desc: '+30% ситість · +40% щастя · 1 раз/день безкоштовно',
-          cost: 8,
-          hunger: 30,
-          happy: 40,
-          energy: 10,
-          xp: 24,
+          desc: '+35% ситість · +48% щастя · +15% енергія',
+          cost: 25,
+          hunger: 35,
+          happy: 48,
+          energy: 15,
+          xp: 28,
           thought: 'улюблена зефірка! мур-мур 🤍'
         }
       ];
 
+      // 15 wearable accessories across 5 slots (mix & match cleanly)
+      const WARDROBE_TABS = [
+        { id: 'all', label: 'усе (15)' },
+        { id: 'head', label: 'голова' },
+        { id: 'eyes', label: 'очі' },
+        { id: 'neck', label: 'шия' },
+        { id: 'back', label: 'спинка' }
+      ];
+
       const ACCESSORIES = [
-        { id: 'bow', name: 'рожевий бантик', desc: 'на праве вушко', cost: 15 },
-        { id: 'heart_collar', name: 'кулон-сердечко', desc: 'на шийку', cost: 25 },
-        { id: 'glasses', name: 'стильні окуляри', desc: 'розумна киця', cost: 40 },
-        { id: 'scarf', name: 'теплий шарфик', desc: 'для затишку', cost: 55 },
-        { id: 'star_halo', name: 'зірочка над вушками', desc: 'магічний блиск', cost: 75 },
-        { id: 'crown', name: 'корона принцеси', desc: 'королева сердець', cost: 100 }
+        { id: 'bow', name: 'рожевий бантик', desc: 'на праве вушко', cost: 15, cat: 'head', slot: 'ear' },
+        { id: 'heart_collar', name: 'кулон-сердечко', desc: 'нашийник із сердечком', cost: 25, cat: 'neck', slot: 'neck' },
+        { id: 'beret', name: 'французький берет', desc: 'затишний бордовий', cost: 35, cat: 'head', slot: 'hat' },
+        { id: 'glasses', name: 'круглі окуляри', desc: 'розумна киця', cost: 40, cat: 'eyes', slot: 'eyes' },
+        { id: 'bowtie', name: 'ніжний метелик', desc: 'святковий образ', cost: 45, cat: 'neck', slot: 'neck' },
+        { id: 'sleep_mask', name: 'маска для сну', desc: 'на лобик', cost: 45, cat: 'eyes', slot: 'eyes' },
+        { id: 'scarf', name: 'теплий шарфик', desc: 'для затишку', cost: 50, cat: 'neck', slot: 'neck' },
+        { id: 'heart_glasses', name: 'окуляри-сердечка', desc: 'милі рожеві', cost: 55, cat: 'eyes', slot: 'eyes' },
+        { id: 'flower_crown', name: 'квітковий віночок', desc: 'рожеві бутони', cost: 60, cat: 'head', slot: 'hat' },
+        { id: 'pearl_necklace', name: 'перлинне намисто', desc: 'ніжні перлини', cost: 70, cat: 'neck', slot: 'neck' },
+        { id: 'star_halo', name: 'зірковий німб', desc: 'магічний блиск', cost: 80, cat: 'head', slot: 'hat' },
+        { id: 'cape', name: 'королівська накидка', desc: 'оксамитова', cost: 95, cat: 'back', slot: 'back' },
+        { id: 'witch_hat', name: 'чарівний капелюшок', desc: 'зоряна магія', cost: 110, cat: 'head', slot: 'hat' },
+        { id: 'wings', name: 'крильця янгола', desc: 'невагомі крильця', cost: 125, cat: 'back', slot: 'back' },
+        { id: 'crown', name: 'корона принцеси', desc: 'королева сердець', cost: 150, cat: 'head', slot: 'hat' }
       ];
 
       const BADGES = [
-        { id: 'first_zefir', title: 'перша зефірка', desc: 'пригостити улюбленим десертом', check: (s) => s.zefirsFed >= 1 },
+        { id: 'first_zefir', title: 'перша зефірка', desc: 'купити улюблений десерт', check: (s) => s.zefirsFed >= 1 },
         { id: 'pets_25', title: 'ніжні ручки', desc: 'погладити 25 разів', check: (s) => s.pets >= 25 },
         { id: 'pets_100', title: 'королева погладжувань', desc: 'погладити 100 разів', check: (s) => s.pets >= 100 },
-        { id: 'hunter', title: 'мисливиця за вогниками', desc: 'зловити 12+ вогників за гру', check: (s) => s.bestGame >= 12 },
-        { id: 'fashion', title: 'модниця', desc: 'відкрити 3 аксесуари', check: (s) => s.owned.length >= 3 },
+        { id: 'catcher', title: 'ловець смаколиків', desc: 'заробити 45+ 🐟 за одну гру', check: (s) => s.bestGame >= 45 },
+        { id: 'fashion_3', title: 'модниця', desc: 'відкрити 3 образи в шафі', check: (s) => s.owned.length >= 3 },
+        { id: 'fashion_8', title: 'ікона стилю', desc: 'відкрити 8 образів у шафі', check: (s) => s.owned.length >= 8 },
         { id: 'bite', title: 'обережно, кусь!', desc: 'полоскотати животик до куся', check: (s) => s.bites >= 1 },
         { id: 'streak_3', title: 'вірна господиня', desc: 'заходити 3 дні поспіль', check: (s) => s.streak >= 3 },
         { id: 'max_rank', title: 'найрідніша зіфірка', desc: 'досягти 5 рівня дружби', check: (s) => s.level >= 5 }
@@ -1380,10 +1664,10 @@
         'хочу зефірку...',
         'ти найгарніша, любіма',
         'мур 🤍',
-        'пограймо з вогником?',
+        'пограймо в ловця смаколиків?',
         'я сьогодні така мила, як і ти',
         'обійми мене, кіцюня',
-        'поруч із тобою тепло'
+        'приміряймо щось із шафи?'
       ];
 
       const PET_THOUGHTS = [
@@ -1399,10 +1683,10 @@
       const petRankEl = document.getElementById('pet-rank');
       const fishCountEl = document.getElementById('fish-count');
       const streakCountEl = document.getElementById('streak-count');
+      const sfxBtn = document.getElementById('sfx-btn');
       const lampBtn = document.getElementById('lamp-btn');
       const thoughtBubble = document.getElementById('thought-bubble');
       const catStage = document.getElementById('cat-stage');
-      const zefirkaSvg = document.getElementById('zefirka-svg');
       const headZone = document.getElementById('cat-head-zone');
       const bellyZone = document.getElementById('cat-belly-zone');
       const petHint = document.getElementById('pet-hint');
@@ -1415,11 +1699,6 @@
       const barEnergy = document.getElementById('bar-energy');
       const xpLabel = document.getElementById('xp-label');
       const barXp = document.getElementById('bar-xp');
-
-      const gameLayer = document.getElementById('game-layer');
-      const gameScoreEl = document.getElementById('game-score');
-      const gameTimeEl = document.getElementById('game-time');
-      const gameStopBtn = document.getElementById('game-stop');
 
       const sheetBackdrop = document.getElementById('sheet-backdrop');
       const sheets = {
@@ -1472,16 +1751,16 @@
       function defaultState() {
         const now = Date.now();
         return {
-          hunger: 82,
-          happy: 86,
-          energy: 84,
+          hunger: 80,
+          happy: 85,
+          energy: 85,
           xp: 12,
           level: 1,
-          fish: 15,
+          fish: 30,
           streak: 1,
           lastVisitDay: todayKey(),
-          lastFreeZefirDay: '',
           isSleeping: false,
+          soundMuted: false,
           owned: [],
           equipped: [],
           pets: 0,
@@ -1514,6 +1793,93 @@
       let lastRubY = 0;
       let isRubbing = false;
       let openSheetName = null;
+      let activeWardrobeTab = 'all';
+
+      // --- Cat Sound Engine (7 varied real meows + 5 varied real purrs) ---
+      let meowDeck = [];
+      let purrDeck = [];
+      let lastMeow = '';
+      let lastPurr = '';
+      let activePurrAudio = null;
+      let activeMeowAudio = null;
+      let lastPurrStart = 0;
+      let lastMeowStart = 0;
+
+      function pickFromDeck(source, deckRef, lastVal) {
+        if (deckRef.length === 0) {
+          deckRef.push(...source);
+          for (let i = deckRef.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = deckRef[i];
+            deckRef[i] = deckRef[j];
+            deckRef[j] = tmp;
+          }
+          if (deckRef.length > 1 && deckRef[deckRef.length - 1] === lastVal) {
+            const tmp = deckRef[0];
+            deckRef[0] = deckRef[deckRef.length - 1];
+            deckRef[deckRef.length - 1] = tmp;
+          }
+        }
+        return deckRef.pop();
+      }
+
+      function stopAllCatSounds() {
+        for (const a of [activePurrAudio, activeMeowAudio]) {
+          if (a) {
+            try {
+              a.pause();
+              a.currentTime = 0;
+            } catch (_) {}
+          }
+        }
+        activePurrAudio = null;
+        activeMeowAudio = null;
+      }
+
+      function playPurr(force = false) {
+        if (state.soundMuted) return;
+        const now = performance.now();
+        if (!force && activePurrAudio && !activePurrAudio.paused && now - lastPurrStart < 2400) {
+          return;
+        }
+        lastPurrStart = now;
+        const src = pickFromDeck(PURR_SOUNDS, purrDeck, lastPurr);
+        lastPurr = src;
+        try {
+          if (activePurrAudio) {
+            activePurrAudio.pause();
+          }
+          const audio = new Audio(src);
+          audio.volume = 0.72;
+          audio.addEventListener('error', () => {}, { once: true });
+          activePurrAudio = audio;
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }
+
+      function playMeow(specificIndex = -1, vol = 0.62) {
+        if (state.soundMuted) return;
+        const now = performance.now();
+        if (now - lastMeowStart < 260) return;
+        lastMeowStart = now;
+        const src =
+          specificIndex >= 0 && specificIndex < MEOW_SOUNDS.length
+            ? MEOW_SOUNDS[specificIndex]
+            : pickFromDeck(MEOW_SOUNDS, meowDeck, lastMeow);
+        lastMeow = src;
+        try {
+          if (activeMeowAudio) {
+            activeMeowAudio.pause();
+          }
+          const audio = new Audio(src);
+          audio.volume = vol;
+          audio.addEventListener('error', () => {}, { once: true });
+          activeMeowAudio = audio;
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }
 
       function saveState() {
         state.lastUpdated = Date.now();
@@ -1528,11 +1894,8 @@
         const prev = new Date(state.lastVisitDay + 'T00:00:00');
         const cur = new Date(today + 'T00:00:00');
         const diffDays = Math.round((cur - prev) / 86400000);
-        if (diffDays === 1) {
-          state.streak += 1;
-        } else if (diffDays > 1) {
-          state.streak = 1;
-        }
+        if (diffDays === 1) state.streak += 1;
+        else if (diffDays > 1) state.streak = 1;
         state.lastVisitDay = today;
         return diffDays >= 2;
       }
@@ -1541,9 +1904,8 @@
         const now = Date.now();
         const hours = Math.max(0, (now - (state.lastUpdated || now)) / 3600000);
         if (hours < 0.002) return;
-
         if (state.isSleeping) {
-          state.energy = clamp(state.energy + hours * 36, 0, 100);
+          state.energy = clamp(state.energy + hours * 38, 0, 100);
           state.hunger = clamp(state.hunger - hours * 2.2, 8, 100);
           state.happy = clamp(state.happy - hours * 1.2, 15, 100);
         } else {
@@ -1555,7 +1917,7 @@
       }
 
       function xpForNextLevel(level) {
-        return 80 + (level - 1) * 65;
+        return 80 + (level - 1) * 70;
       }
 
       function addXp(amount) {
@@ -1564,12 +1926,13 @@
         while (state.level < RANKS.length && state.xp >= xpForNextLevel(state.level)) {
           state.xp -= xpForNextLevel(state.level);
           state.level += 1;
-          state.fish += 15;
+          state.fish += 20;
           leveled = true;
         }
         if (leveled) {
           hapticNotify('success');
-          showThought(`новий рівень! тепер я ${RANKS[state.level - 1]} (+15 🐟)`, 4500);
+          playMeow(0, 0.72);
+          showThought(`новий рівень! тепер я ${RANKS[state.level - 1]} (+20 🐟)`, 4500);
           const r = catStage.getBoundingClientRect();
           spawnSparks(r.left + r.width * 0.5, r.top + r.height * 0.4, 22);
         }
@@ -1612,15 +1975,10 @@
 
       function syncCatBaseMood() {
         if (tempMoodTimer !== null) return;
-        if (state.isSleeping) {
-          catStage.dataset.mood = 'sleep';
-        } else if (state.hunger < 32) {
-          catStage.dataset.mood = 'hungry';
-        } else if (state.energy < 24) {
-          catStage.dataset.mood = 'sleep';
-        } else {
-          catStage.dataset.mood = 'normal';
-        }
+        if (state.isSleeping) catStage.dataset.mood = 'sleep';
+        else if (state.hunger < 32) catStage.dataset.mood = 'hungry';
+        else if (state.energy < 24) catStage.dataset.mood = 'sleep';
+        else catStage.dataset.mood = 'normal';
       }
 
       function renderUI() {
@@ -1644,6 +2002,7 @@
         petRankEl.textContent = `рівень ${state.level} · ${rankName}`;
         fishCountEl.textContent = String(state.fish);
         streakCountEl.textContent = String(state.streak);
+        sfxBtn.classList.toggle('is-muted', !!state.soundMuted);
 
         const needXp = xpForNextLevel(state.level);
         if (state.level >= RANKS.length) {
@@ -1667,11 +2026,12 @@
         syncCatBaseMood();
       }
 
-      // Petting interactions
+      // Petting interactions with real purring & meowing
       function handlePetHead(clientX, clientY) {
         if (state.isSleeping) {
           state.isSleeping = false;
           hapticImpact('light');
+          playMeow(2, 0.55);
           showThought('мур... уже прокидаюсь, поля 🤍');
           renderUI();
           saveState();
@@ -1680,9 +2040,14 @@
 
         state.pets += 1;
         state.happy = clamp(state.happy + 7, 0, 100);
-        if (state.pets % 4 === 0) state.fish += 1;
+        if (state.pets % 3 === 0) state.fish += 1;
         addXp(4);
         hapticPurr();
+        if (state.pets % 4 === 0) {
+          playMeow(-1, 0.58);
+        } else {
+          playPurr(false);
+        }
         setTemporaryMood('happy', 'is-happy', 1500);
         spawnSparks(clientX, clientY, 10);
         spawnFloatText(clientX, clientY - 12, 'мур 🤍');
@@ -1694,6 +2059,7 @@
       function handleBellyTap(clientX, clientY) {
         if (state.isSleeping) {
           hapticImpact('soft');
+          playPurr(false);
           showThought('шшш... я сплю 🌙', 2200);
           return;
         }
@@ -1709,6 +2075,7 @@
           state.happy = clamp(state.happy + 5, 0, 100);
           addXp(5);
           hapticImpact('rigid');
+          playMeow(3, 0.68);
           setTemporaryMood('bite', 'is-bite', 1450);
           spawnSparks(clientX, clientY, 12);
           spawnFloatText(clientX, clientY - 12, 'кусь! 🐾');
@@ -1718,6 +2085,7 @@
           state.happy = clamp(state.happy + 5, 0, 100);
           addXp(3);
           hapticImpact('light');
+          playMeow(-1, 0.52);
           setTemporaryMood('happy', 'is-happy', 1200);
           spawnSparks(clientX, clientY, 7);
           spawnFloatText(clientX, clientY - 10, 'хихи 🤍');
@@ -1737,7 +2105,6 @@
         handleBellyTap(e.clientX, e.clientY);
       });
 
-      // Continuous finger rubbing across Зіфірка
       catStage.addEventListener('pointerdown', (e) => {
         isRubbing = true;
         rubAccum = 0;
@@ -1761,20 +2128,33 @@
         isRubbing = false;
       });
 
-      // Nightlight / sleep toggle
+      sfxBtn.addEventListener('click', () => {
+        hapticImpact('light');
+        state.soundMuted = !state.soundMuted;
+        if (state.soundMuted) {
+          stopAllCatSounds();
+        } else {
+          playMeow(2, 0.55);
+        }
+        renderUI();
+        saveState();
+      });
+
       lampBtn.addEventListener('click', () => {
         hapticImpact('medium');
         state.isSleeping = !state.isSleeping;
         if (state.isSleeping) {
+          playPurr(true);
           showThought('добраніч, поля... посплю трохи 🌙', 3400);
         } else {
+          playMeow(0, 0.6);
           showThought('я виспалась! мур ✨', 3200);
         }
         renderUI();
         saveState();
       });
 
-      // Drawers management
+      // --- Drawers ---
       function closeSheets() {
         openSheetName = null;
         sheetBackdrop.classList.remove('is-open');
@@ -1800,17 +2180,14 @@
         btn.addEventListener('click', closeSheets);
       });
 
-      // Food menu
+      // Paid Food Menu
       function renderFoodSheet() {
+        document.getElementById('food-balance').textContent = `${state.fish} 🐟`;
         const list = document.getElementById('food-list');
         list.innerHTML = '';
-        const freeZefirAvailable = state.lastFreeZefirDay !== todayKey();
 
         for (const food of FOODS) {
-          const isFreeZefir = food.id === 'zefir' && freeZefirAvailable;
-          const actualCost = isFreeZefir ? 0 : food.cost;
-          const canAfford = state.fish >= actualCost;
-
+          const canAfford = state.fish >= food.cost;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'item-card' + (canAfford ? '' : ' is-locked');
@@ -1819,23 +2196,23 @@
               <div class="item-name">${food.name}</div>
               <div class="item-desc">${food.desc}</div>
             </div>
-            <div class="item-tag">${actualCost === 0 ? 'безкоштовно' : actualCost + ' 🐟'}</div>
+            <div class="item-tag">${food.cost} 🐟</div>
           `;
           btn.addEventListener('click', () => {
             if (!canAfford) {
               hapticNotify('error');
-              showThought('пограймо у вогники, щоб назбирати рибок 🐟', 3000);
+              playMeow(5, 0.58);
+              showThought(`треба ${food.cost} 🐟 - пограймо, щоб заробити!`, 3200);
               return;
             }
-            if (state.hunger >= 98 && food.id === 'fish') {
+            if (state.hunger >= 99 && food.id !== 'milk' && food.id !== 'zefir') {
               hapticImpact('light');
               closeSheets();
               showThought('животик уже повний, кошеня 🤍', 2800);
               return;
             }
             state.isSleeping = false;
-            state.fish -= actualCost;
-            if (isFreeZefir) state.lastFreeZefirDay = todayKey();
+            state.fish -= food.cost;
             if (food.id === 'zefir') state.zefirsFed += 1;
 
             state.hunger = clamp(state.hunger + food.hunger, 0, 100);
@@ -1844,6 +2221,11 @@
             addXp(food.xp);
 
             hapticImpact('medium');
+            if (food.id === 'zefir' || food.id === 'salmon') {
+              playPurr(true);
+            } else {
+              playMeow(-1, 0.55);
+            }
             closeSheets();
             setTemporaryMood('happy', 'is-eating', 1650);
             const r = catStage.getBoundingClientRect();
@@ -1857,12 +2239,31 @@
         }
       }
 
-      // Wardrobe sheet
+      // 15-item Wardrobe with category tabs & smart slot swapping
       function renderWardrobeSheet() {
+        document.getElementById('wardrobe-balance').textContent = `${state.fish} 🐟`;
+        const tabsEl = document.getElementById('wardrobe-tabs');
+        tabsEl.innerHTML = '';
+        for (const tab of WARDROBE_TABS) {
+          const tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.className = 'cat-tab' + (activeWardrobeTab === tab.id ? ' is-active' : '');
+          tBtn.textContent = tab.label;
+          tBtn.addEventListener('click', () => {
+            activeWardrobeTab = tab.id;
+            renderWardrobeSheet();
+          });
+          tabsEl.appendChild(tBtn);
+        }
+
         const grid = document.getElementById('wardrobe-grid');
         grid.innerHTML = '';
+        const filtered =
+          activeWardrobeTab === 'all'
+            ? ACCESSORIES
+            : ACCESSORIES.filter((a) => a.cat === activeWardrobeTab);
 
-        for (const acc of ACCESSORIES) {
+        for (const acc of filtered) {
           const owned = state.owned.includes(acc.id);
           const equipped = state.equipped.includes(acc.id);
           const canBuy = state.fish >= acc.cost;
@@ -1887,21 +2288,33 @@
             if (!owned) {
               if (!canBuy) {
                 hapticNotify('error');
-                showThought(`треба ${acc.cost} рибок - пограймо у вогники ✨`, 3000);
+                playMeow(6, 0.55);
+                showThought(`треба ${acc.cost} 🐟 - заробимо у грі ✨`, 3000);
                 return;
               }
               state.fish -= acc.cost;
               state.owned.push(acc.id);
+              // Unequip conflicting item in the same slot
+              state.equipped = state.equipped.filter((id) => {
+                const other = ACCESSORIES.find((a) => a.id === id);
+                return !other || other.slot !== acc.slot;
+              });
               state.equipped.push(acc.id);
               addXp(16);
               hapticNotify('success');
-              showThought(`яка я гарна в цьому! ${acc.name} 🤍`, 3400);
+              playMeow(1, 0.62);
+              showThought(`яка я красуня! ${acc.name} 🤍`, 3400);
             } else if (equipped) {
               state.equipped = state.equipped.filter((id) => id !== acc.id);
               hapticImpact('light');
             } else {
+              state.equipped = state.equipped.filter((id) => {
+                const other = ACCESSORIES.find((a) => a.id === id);
+                return !other || other.slot !== acc.slot;
+              });
               state.equipped.push(acc.id);
               hapticImpact('medium');
+              playMeow(2, 0.52);
               showThought('мені дуже пасує 🤍', 2600);
             }
             renderUI();
@@ -1913,7 +2326,7 @@
         }
       }
 
-      // Badges & journal sheet
+      // Badges & stats journal
       function renderBadgesSheet() {
         const summary = document.getElementById('summary-stats');
         summary.innerHTML = `
@@ -1923,11 +2336,11 @@
           </div>
           <div class="summary-box">
             <div class="summary-num">${state.bestGame}</div>
-            <div class="summary-lbl">рекорд гри</div>
+            <div class="summary-lbl">рекорд 🐟</div>
           </div>
           <div class="summary-box">
             <div class="summary-num">${state.owned.length}/${ACCESSORIES.length}</div>
-            <div class="summary-lbl">аксесуарів</div>
+            <div class="summary-lbl">образів</div>
           </div>
         `;
 
@@ -1948,133 +2361,592 @@
         }
       }
 
-      // 20-second mini-game: Catch the rose light orb
-      let gameActive = false;
-      let gameScore = 0;
-      let gameSeconds = 20;
-      let gameTickTimer = null;
-      let orbSpawnTimer = null;
-      let activeOrb = null;
+      // --- NEW Full-Screen Arcade Mini-Game: «Ловець смаколиків» ---
+      const gameScreen = document.getElementById('game-screen');
+      const gameCanvas = document.getElementById('game-canvas');
+      const gCtx = gameCanvas.getContext('2d');
+      const gameEarnedEl = document.getElementById('game-earned');
+      const gameComboEl = document.getElementById('game-combo');
+      const gameTimerEl = document.getElementById('game-timer');
+      const gameHeartsEl = document.getElementById('game-hearts');
+      const gameExitBtn = document.getElementById('game-exit-btn');
+      const gameHintBanner = document.getElementById('game-hint-banner');
+      const gameSummary = document.getElementById('game-summary');
+      const summaryTitle = document.getElementById('summary-title');
+      const summaryReward = document.getElementById('summary-reward');
+      const summarySub = document.getElementById('summary-sub');
+      const gameAgainBtn = document.getElementById('game-again-btn');
+      const gameDoneBtn = document.getElementById('game-done-btn');
 
-      function clearOrb() {
-        if (activeOrb && activeOrb.isConnected) activeOrb.remove();
-        activeOrb = null;
-      }
+      let gActive = false;
+      let gRafId = null;
+      let gW = 0;
+      let gH = 0;
+      let gDpr = 1;
+      let gLastNow = 0;
+      let gTimeLeft = 30;
+      let gEarned = 0;
+      let gCaught = 0;
+      let gCombo = 0;
+      let gLives = 3;
+      let gInvuln = 0;
+      let gSpawnTimer = 0;
+      let gCatX = 0;
+      let gTargetX = 0;
+      let gCatTilt = 0;
+      let gCatHappyUntil = 0;
+      let gItems = [];
+      let gPops = [];
+      let gSparks = [];
+      let gStars = [];
+      let gDragging = false;
+      let gKeys = { left: false, right: false };
 
-      function spawnGameOrb() {
-        clearOrb();
-        if (!gameActive) return;
+      function resizeGameCanvas() {
+        gW = window.innerWidth;
+        gH = window.innerHeight;
+        gDpr = Math.min(window.devicePixelRatio || 1, 3);
+        gameCanvas.width = Math.max(1, Math.round(gW * gDpr));
+        gameCanvas.height = Math.max(1, Math.round(gH * gDpr));
+        gCatX = clamp(gCatX || gW * 0.5, 42, gW - 42);
+        gTargetX = clamp(gTargetX || gW * 0.5, 42, gW - 42);
 
-        const orb = document.createElement('button');
-        orb.type = 'button';
-        orb.className = 'game-orb';
-        orb.setAttribute('aria-label', 'Зловити вогник');
-        orb.innerHTML = '<span class="game-orb-core"></span>';
-
-        const padX = 46;
-        const topMin = 122;
-        const bottomMax = window.innerHeight - 160;
-        const x = padX + Math.random() * Math.max(40, window.innerWidth - padX * 2);
-        const y = topMin + Math.random() * Math.max(80, bottomMax - topMin);
-        orb.style.left = `${x}px`;
-        orb.style.top = `${y}px`;
-
-        // Gently lean Зіфірка toward the orb
-        const leanX = clamp((x - window.innerWidth * 0.5) * 0.06, -16, 16);
-        zefirkaSvg.style.transform = `translateX(${leanX}px)`;
-
-        orb.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          if (!gameActive) return;
-          gameScore += 1;
-          gameScoreEl.textContent = String(gameScore);
-          hapticImpact('light');
-          spawnSparks(x, y, 10);
-          spawnFloatText(x, y - 10, '+3 🐟');
-          if (orbSpawnTimer !== null) clearTimeout(orbSpawnTimer);
-          spawnGameOrb();
-        });
-
-        gameLayer.appendChild(orb);
-        activeOrb = orb;
-
-        orbSpawnTimer = setTimeout(() => {
-          if (gameActive) spawnGameOrb();
-        }, 1450);
-      }
-
-      function stopGame(giveReward) {
-        if (!gameActive) return;
-        gameActive = false;
-        if (gameTickTimer !== null) clearInterval(gameTickTimer);
-        if (orbSpawnTimer !== null) clearTimeout(orbSpawnTimer);
-        gameTickTimer = null;
-        orbSpawnTimer = null;
-        clearOrb();
-        zefirkaSvg.style.transform = '';
-        document.body.classList.remove('is-playing');
-        gameLayer.classList.remove('is-active');
-        gameLayer.setAttribute('aria-hidden', 'true');
-
-        if (giveReward && gameScore > 0) {
-          const earnedFish = gameScore * 3;
-          state.fish += earnedFish;
-          state.gamesPlayed += 1;
-          if (gameScore > state.bestGame) state.bestGame = gameScore;
-          state.happy = clamp(state.happy + 22, 0, 100);
-          state.energy = clamp(state.energy - 12, 5, 100);
-          state.hunger = clamp(state.hunger - 8, 5, 100);
-          addXp(18);
-          hapticNotify('success');
-          setTemporaryMood('happy', 'is-happy', 1800);
-          showThought(`ура! зловили ${gameScore} вогників (+${earnedFish} 🐟)`, 4200);
-        } else {
-          showThought('класно побігали 🐾', 2600);
+        gStars = [];
+        for (let i = 0; i < 36; i += 1) {
+          gStars.push({
+            x: Math.random() * gW,
+            y: Math.random() * gH * 0.82,
+            r: 0.6 + Math.random() * 0.9,
+            a: 0.1 + Math.random() * 0.24,
+            ph: Math.random() * Math.PI * 2,
+            sp: 0.5 + Math.random() * 0.8
+          });
         }
-        renderUI();
-        saveState();
       }
 
-      function startGame() {
+      function spawnFallingItem() {
+        const progress = clamp((30 - gTimeLeft) / 30, 0, 1);
+        const roll = Math.random();
+        let kind = 'fish';
+        let basePts = 2;
+        let radius = 17;
+        let speed = 155 + progress * 115 + Math.random() * 55;
+
+        if (roll < 0.19) {
+          kind = 'drop';
+          basePts = 0;
+          radius = 15;
+          speed = 180 + progress * 125 + Math.random() * 50;
+        } else if (roll < 0.30) {
+          kind = 'zefir';
+          basePts = 8;
+          radius = 18;
+          speed = 175 + progress * 105 + Math.random() * 45;
+        } else if (roll < 0.52) {
+          kind = 'star';
+          basePts = 5;
+          radius = 16;
+          speed = 165 + progress * 110 + Math.random() * 50;
+        }
+
+        const margin = 34;
+        gItems.push({
+          kind,
+          basePts,
+          radius,
+          x: margin + Math.random() * Math.max(40, gW - margin * 2),
+          y: 66,
+          vy: speed,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 2.2
+        });
+      }
+
+      function spawnGameSparks(x, y, color, count = 10) {
+        for (let i = 0; i < count; i += 1) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const sp = 36 + Math.random() * 76;
+          gSparks.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 20,
+            r: 1.8 + Math.random() * 2.2,
+            color,
+            age: 0,
+            life: 0.55 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function drawGameItem(ctx, item) {
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(item.rot * 0.35);
+
+        if (item.kind === 'fish') {
+          ctx.fillStyle = 'rgba(228, 150, 166, 0.25)';
+          ctx.strokeStyle = '#f4d5dc';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(2, 0, 13, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-10, 0);
+          ctx.lineTo(-18, -7);
+          ctx.lineTo(-18, 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f8eef0';
+          ctx.beginPath();
+          ctx.arc(8, -2, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (item.kind === 'star') {
+          ctx.fillStyle = '#f4d5dc';
+          drawFourPointStar(ctx, 0, 0, 14, item.rot);
+          ctx.fillStyle = '#ffffff';
+          drawFourPointStar(ctx, 0, 0, 6, item.rot);
+        } else if (item.kind === 'zefir') {
+          // Fluffy pink marshmallow swirl
+          ctx.fillStyle = 'rgba(244, 213, 220, 0.92)';
+          ctx.strokeStyle = '#e496a6';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-13, 9);
+          ctx.quadraticCurveTo(-15, -2, -7, -6);
+          ctx.quadraticCurveTo(0, -16, 7, -6);
+          ctx.quadraticCurveTo(15, -2, 13, 9);
+          ctx.quadraticCurveTo(0, 13, -13, 9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (item.kind === 'drop') {
+          // Cool blue-slate water drop (avoid!)
+          ctx.fillStyle = 'rgba(130, 175, 225, 0.28)';
+          ctx.strokeStyle = '#8fb8e6';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.bezierCurveTo(11, -1, 11, 12, 0, 13);
+          ctx.bezierCurveTo(-11, 12, -11, -1, 0, -14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawGameCat(ctx, x, y, now) {
+        const isBlinkHit = gInvuln > 0 && Math.floor(now / 80) % 2 === 0;
+        if (isBlinkHit) return;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(gCatTilt);
+
+        // Soft rose glow
+        const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, 44);
+        aura.addColorStop(0, 'rgba(228, 150, 166, 0.22)');
+        aura.addColorStop(1, 'rgba(228, 150, 166, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wings if equipped
+        if (state.equipped.includes('wings')) {
+          ctx.fillStyle = 'rgba(248, 238, 240, 0.16)';
+          ctx.strokeStyle = '#f4d5dc';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(-30, 2, 12, 7, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(30, 2, 12, 7, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Ears
+        ctx.fillStyle = '#12070c';
+        ctx.strokeStyle = '#e496a6';
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-22, -6);
+        ctx.lineTo(-26, -28);
+        ctx.lineTo(-8, -18);
+        ctx.quadraticCurveTo(0, -21, 8, -18);
+        ctx.lineTo(26, -28);
+        ctx.lineTo(22, -6);
+        ctx.quadraticCurveTo(30, 10, 24, 24);
+        ctx.quadraticCurveTo(0, 30, -24, 24);
+        ctx.quadraticCurveTo(-30, 10, -22, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Crown / Bow if equipped
+        if (state.equipped.includes('crown')) {
+          ctx.fillStyle = 'rgba(244, 213, 220, 0.3)';
+          ctx.strokeStyle = '#f4d5dc';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-10, -19);
+          ctx.lineTo(-8, -30);
+          ctx.lineTo(-2, -24);
+          ctx.lineTo(0, -32);
+          ctx.lineTo(2, -24);
+          ctx.lineTo(8, -30);
+          ctx.lineTo(10, -19);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        if (state.equipped.includes('bow')) {
+          ctx.fillStyle = '#e496a6';
+          ctx.beginPath();
+          ctx.arc(17, -18, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f8eef0';
+          ctx.beginPath();
+          ctx.arc(17, -18, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Eyes (happy crescent right after catch!)
+        const happy = now < gCatHappyUntil;
+        if (happy) {
+          ctx.strokeStyle = '#f8eef0';
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(-10, -2, 4.5, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(10, -2, 4.5, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#f8eef0';
+          ctx.beginPath();
+          ctx.arc(-10, -3, 3.2, 0, Math.PI * 2);
+          ctx.arc(10, -3, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Glasses if equipped
+        if (state.equipped.includes('glasses') || state.equipped.includes('heart_glasses')) {
+          ctx.strokeStyle = '#f4d5dc';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(-10, -3, 6.5, 0, Math.PI * 2);
+          ctx.arc(10, -3, 6.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Nose & smile
+        ctx.fillStyle = '#e496a6';
+        ctx.beginPath();
+        ctx.arc(0, 3, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Scarf if equipped
+        if (state.equipped.includes('scarf')) {
+          ctx.strokeStyle = '#c95d74';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-20, 14);
+          ctx.quadraticCurveTo(0, 20, 20, 14);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function updateGameHud() {
+        gameEarnedEl.textContent = String(gEarned);
+        const mult = gCombo >= 8 ? 'x3' : gCombo >= 4 ? 'x2' : '';
+        gameComboEl.textContent = mult;
+        gameTimerEl.textContent = `${Math.ceil(Math.max(0, gTimeLeft))}с`;
+        gameHeartsEl.textContent = '♥'.repeat(Math.max(0, gLives)) + '♡'.repeat(Math.max(0, 3 - gLives));
+      }
+
+      function finishGameRound(earlyExit) {
+        if (!gActive) return;
+        gActive = false;
+        if (gRafId !== null) {
+          cancelAnimationFrame(gRafId);
+          gRafId = null;
+        }
+
+        if (gEarned > 0) {
+          state.fish += gEarned;
+          state.gamesPlayed += 1;
+          if (gEarned > state.bestGame) state.bestGame = gEarned;
+          state.happy = clamp(state.happy + 20, 0, 100);
+          state.energy = clamp(state.energy - 8, 5, 100);
+          state.hunger = clamp(state.hunger - 6, 5, 100);
+          addXp(18);
+          renderUI();
+          saveState();
+        }
+
+        if (earlyExit) {
+          closeGameScreen();
+          if (gEarned > 0) {
+            showThought(`зібрали +${gEarned} 🐟! мур 🤍`, 3200);
+          }
+          return;
+        }
+
+        hapticNotify('success');
+        playPurr(true);
+        summaryTitle.textContent = gLives <= 0 ? 'ой, намокла лапка!' : 'чудова гра!';
+        summaryReward.textContent = `+${gEarned} 🐟`;
+        summarySub.textContent = `зловлено смаколиків: ${gCaught} · баланс: ${state.fish} 🐟`;
+        gameSummary.classList.add('is-open');
+        gameSummary.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeGameScreen() {
+        gActive = false;
+        if (gRafId !== null) {
+          cancelAnimationFrame(gRafId);
+          gRafId = null;
+        }
+        gameSummary.classList.remove('is-open');
+        gameSummary.setAttribute('aria-hidden', 'true');
+        gameScreen.classList.remove('is-open');
+        gameScreen.setAttribute('aria-hidden', 'true');
+        renderUI();
+      }
+
+      function gameTick(now) {
+        if (!gActive) return;
+        const dt = gLastNow ? Math.min((now - gLastNow) * 0.001, 0.05) : 0.016;
+        gLastNow = now;
+
+        gTimeLeft -= dt;
+        if (gInvuln > 0) gInvuln = Math.max(0, gInvuln - dt);
+
+        if (gKeys.left) gTargetX -= 420 * dt;
+        if (gKeys.right) gTargetX += 420 * dt;
+        gTargetX = clamp(gTargetX, 36, gW - 36);
+
+        const dxCat = gTargetX - gCatX;
+        gCatX += dxCat * Math.min(1, dt * 16);
+        gCatTilt = clamp(dxCat * 0.004, -0.22, 0.22);
+
+        gSpawnTimer -= dt;
+        if (gSpawnTimer <= 0) {
+          spawnFallingItem();
+          const progress = clamp((30 - gTimeLeft) / 30, 0, 1);
+          gSpawnTimer = 0.62 - progress * 0.25 + Math.random() * 0.16;
+        }
+
+        const catY = gH - 86;
+
+        // Draw frame
+        gCtx.setTransform(gDpr, 0, 0, gDpr, 0, 0);
+        gCtx.fillStyle = '#000000';
+        gCtx.fillRect(0, 0, gW, gH);
+
+        const tSec = now * 0.001;
+        for (let i = 0; i < gStars.length; i += 1) {
+          const s = gStars[i];
+          gCtx.globalAlpha = s.a * (0.6 + 0.4 * Math.sin(tSec * s.sp + s.ph));
+          gCtx.fillStyle = '#f4d5dc';
+          gCtx.beginPath();
+          gCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          gCtx.fill();
+        }
+        gCtx.globalAlpha = 1;
+
+        // Update & draw falling items
+        for (let i = gItems.length - 1; i >= 0; i -= 1) {
+          const it = gItems[i];
+          it.y += it.vy * dt;
+          it.rot += it.vRot * dt;
+
+          // Collision with Зіфірка
+          const hitDist = Math.hypot(it.x - gCatX, it.y - catY);
+          if (hitDist < it.radius + 32) {
+            if (it.kind === 'drop') {
+              if (gInvuln <= 0) {
+                gLives -= 1;
+                gCombo = 0;
+                gInvuln = 1.0;
+                hapticImpact('rigid');
+                playMeow(3, 0.62);
+                spawnGameSparks(it.x, it.y, '#8fb8e6', 12);
+                gPops.push({ x: it.x, y: it.y - 10, text: 'ой!', color: '#8fb8e6', age: 0 });
+              }
+            } else {
+              gCombo += 1;
+              gCaught += 1;
+              const mult = gCombo >= 8 ? 3 : gCombo >= 4 ? 2 : 1;
+              const pts = it.basePts * mult;
+              gEarned += pts;
+              gCatHappyUntil = now + 450;
+              hapticImpact(it.kind === 'zefir' ? 'medium' : 'light');
+              if (it.kind === 'zefir') {
+                playMeow(0, 0.58);
+              } else if (it.kind === 'star' && gCombo % 3 === 0) {
+                playMeow(2, 0.48);
+              }
+              spawnGameSparks(it.x, it.y, it.kind === 'zefir' ? '#f8eef0' : '#e496a6', it.kind === 'zefir' ? 16 : 9);
+              gPops.push({
+                x: it.x,
+                y: it.y - 12,
+                text: `+${pts} 🐟`,
+                color: it.kind === 'zefir' ? '#f8eef0' : '#f4d5dc',
+                age: 0
+              });
+            }
+            gItems.splice(i, 1);
+            continue;
+          }
+
+          if (it.y > gH + 30) {
+            gItems.splice(i, 1);
+            continue;
+          }
+
+          drawGameItem(gCtx, it);
+        }
+
+        drawGameCat(gCtx, gCatX, catY, now);
+
+        // Sparks
+        for (let i = gSparks.length - 1; i >= 0; i -= 1) {
+          const sp = gSparks[i];
+          sp.age += dt;
+          if (sp.age >= sp.life) {
+            gSparks.splice(i, 1);
+            continue;
+          }
+          const u = sp.age / sp.life;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= 0.94;
+          sp.vy *= 0.94;
+          gCtx.globalAlpha = 1 - u;
+          gCtx.fillStyle = sp.color;
+          gCtx.beginPath();
+          gCtx.arc(sp.x, sp.y, sp.r * (1 - u * 0.5), 0, Math.PI * 2);
+          gCtx.fill();
+        }
+        gCtx.globalAlpha = 1;
+
+        // Floating score pops
+        gCtx.font = 'italic 500 18px "Cormorant Garamond", Georgia, serif';
+        gCtx.textAlign = 'center';
+        for (let i = gPops.length - 1; i >= 0; i -= 1) {
+          const pp = gPops[i];
+          pp.age += dt;
+          if (pp.age >= 0.85) {
+            gPops.splice(i, 1);
+            continue;
+          }
+          const u = pp.age / 0.85;
+          gCtx.globalAlpha = 1 - u;
+          gCtx.fillStyle = pp.color;
+          gCtx.fillText(pp.text, pp.x, pp.y - u * 36);
+        }
+        gCtx.globalAlpha = 1;
+
+        updateGameHud();
+
+        if (gTimeLeft <= 0 || gLives <= 0) {
+          finishGameRound(false);
+          return;
+        }
+
+        gRafId = requestAnimationFrame(gameTick);
+      }
+
+      function startCatchGame() {
         if (state.isSleeping) {
           hapticImpact('light');
+          playPurr(false);
           showThought('зіфірка спить - спочатку вимкни нічник 🌙', 3000);
           return;
         }
-        if (state.energy < 16) {
+        if (state.energy < 10) {
           hapticImpact('light');
-          showThought('я трохи втомилась... дай попити молочка або поспати 🌙', 3400);
+          playMeow(5, 0.55);
+          showThought('я зовсім без сил... увімкни нічник або дай молочка 🌙', 3400);
           return;
         }
 
         closeSheets();
-        gameActive = true;
-        gameScore = 0;
-        gameSeconds = 20;
-        gameScoreEl.textContent = '0';
-        gameTimeEl.textContent = '20';
-        document.body.classList.add('is-playing');
-        gameLayer.classList.add('is-active');
-        gameLayer.setAttribute('aria-hidden', 'false');
-        hapticImpact('medium');
-        spawnGameOrb();
+        gameSummary.classList.remove('is-open');
+        gameSummary.setAttribute('aria-hidden', 'true');
+        gameScreen.classList.add('is-open');
+        gameScreen.setAttribute('aria-hidden', 'false');
+        gameHintBanner.style.opacity = '1';
+        setTimeout(() => {
+          gameHintBanner.style.opacity = '0';
+        }, 3800);
 
-        gameTickTimer = setInterval(() => {
-          gameSeconds -= 1;
-          gameTimeEl.textContent = String(Math.max(0, gameSeconds));
-          if (gameSeconds <= 0) {
-            stopGame(true);
-          }
-        }, 1000);
+        resizeGameCanvas();
+        gCatX = gW * 0.5;
+        gTargetX = gW * 0.5;
+        gTimeLeft = 30;
+        gEarned = 0;
+        gCaught = 0;
+        gCombo = 0;
+        gLives = 3;
+        gInvuln = 0;
+        gSpawnTimer = 0.25;
+        gItems = [];
+        gPops = [];
+        gSparks = [];
+        gLastNow = 0;
+        gActive = true;
+        updateGameHud();
+
+        hapticImpact('medium');
+        playMeow(1, 0.52);
+        gRafId = requestAnimationFrame(gameTick);
       }
 
-      gameStopBtn.addEventListener('click', () => stopGame(true));
+      gameCanvas.addEventListener('pointerdown', (e) => {
+        if (!gActive) return;
+        gDragging = true;
+        gTargetX = e.clientX;
+      });
+
+      gameCanvas.addEventListener('pointermove', (e) => {
+        if (!gActive || !gDragging) return;
+        gTargetX = e.clientX;
+      });
+
+      window.addEventListener('pointerup', () => {
+        gDragging = false;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!gActive) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a') gKeys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd') gKeys.right = true;
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a') gKeys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd') gKeys.right = false;
+      });
+
+      gameExitBtn.addEventListener('click', () => finishGameRound(true));
+      gameAgainBtn.addEventListener('click', () => startCatchGame());
+      gameDoneBtn.addEventListener('click', () => closeGameScreen());
 
       document.getElementById('btn-food').addEventListener('click', () => {
         hapticImpact('light');
         openSheet('food');
       });
-      document.getElementById('btn-play').addEventListener('click', startGame);
+      document.getElementById('btn-play').addEventListener('click', startCatchGame);
       document.getElementById('btn-wardrobe').addEventListener('click', () => {
         hapticImpact('light');
         openSheet('wardrobe');
@@ -2084,7 +2956,7 @@
         openSheet('badges');
       });
 
-      // Ambient Canvas 2D: subtle day/night stars + luminous tap/pet sparks
+      // Ambient Canvas 2D: subtle day/night stars + tap/pet sparks
       const SPARK_COLORS = ['#f8eef0', '#f4d5dc', '#ecbac4', '#e496a6'];
       const sparks = [];
       let stars = [];
@@ -2118,6 +2990,7 @@
             color: Math.random() > 0.65 ? '#e496a6' : '#f8eef0'
           });
         }
+        if (gActive) resizeGameCanvas();
       }
 
       function drawFourPointStar(ctx, x, y, radius, rot) {
@@ -2218,7 +3091,6 @@
         requestAnimationFrame(tickFx);
       }
 
-      // Periodic gentle thoughts & passive time updates
       setInterval(() => {
         applyTimeDecay();
         renderUI();
@@ -2226,7 +3098,7 @@
       }, 30000);
 
       setInterval(() => {
-        if (gameActive || openSheetName || thoughtTimer !== null) return;
+        if (gActive || openSheetName || thoughtTimer !== null) return;
         if (state.isSleeping) {
           showThought('мрію про зефірки... 🌙', 3200);
         } else if (state.hunger < 32) {
@@ -2240,7 +3112,6 @@
 
       window.addEventListener('resize', resizeFx, { passive: true });
 
-      // Init
       const missedDays = updateDailyStreak();
       applyTimeDecay();
       saveState();
