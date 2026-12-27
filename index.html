@@ -145,13 +145,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 13px 22px;
+      gap: clamp(7px, 2vw, 10px);
+      max-width: 100%;
+      padding: 12px clamp(14px, 4vw, 22px);
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(11.5px, 3vw, 12.5px);
+      font-size: clamp(10.2px, 2.95vw, 12.5px);
       font-weight: 500;
-      letter-spacing: 0.12em;
+      letter-spacing: clamp(0.06em, 0.25vw, 0.12em);
       text-transform: uppercase;
+      white-space: nowrap;
       color: rgba(248, 238, 240, 0.92);
       background-color: rgba(248, 238, 240, 0.03);
       border: 1px solid rgba(248, 238, 240, 0.28);
@@ -218,14 +220,15 @@
       height: 100%;
     }
 
-    #replay-btn {
+    .corner-btn {
       position: fixed;
-      right: max(18px, calc(env(safe-area-inset-right) + 14px));
       bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
       z-index: 15;
-      padding: 8px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-family: 'Inter', sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 400;
       letter-spacing: 0.04em;
       color: rgba(248, 238, 240, 0.65);
@@ -245,20 +248,111 @@
         background-color 0.25s ease;
     }
 
-    #replay-btn.is-visible {
+    .corner-btn.is-visible {
       opacity: 1;
       pointer-events: auto;
     }
 
-    #replay-btn:hover,
-    #replay-btn:focus-visible {
+    .corner-btn:hover,
+    .corner-btn:focus-visible {
       color: rgba(248, 238, 240, 0.94);
       border-color: rgba(228, 150, 166, 0.55);
       background-color: rgba(228, 150, 166, 0.09);
     }
 
-    #replay-btn:active {
+    .corner-btn:active {
       background-color: rgba(228, 150, 166, 0.15);
+    }
+
+    #replay-btn {
+      right: max(18px, calc(env(safe-area-inset-right) + 14px));
+      padding: 7px 14px;
+    }
+
+    #sound-btn {
+      left: max(18px, calc(env(safe-area-inset-left) + 14px));
+      width: 34px;
+      height: 34px;
+      padding: 0;
+    }
+
+    #sound-btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
+    #sound-btn .icon-muted {
+      display: none;
+    }
+
+    #sound-btn.is-muted .icon-unmuted {
+      display: none;
+    }
+
+    #sound-btn.is-muted .icon-muted {
+      display: block;
+    }
+
+    #together-counter {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(11.5px, 2.8vw, 13px);
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      color: rgba(248, 238, 240, 0.44);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.95s ease;
+    }
+
+    #together-counter.is-visible {
+      opacity: 1;
+    }
+
+    .tap-note {
+      position: fixed;
+      z-index: 18;
+      padding: 4px 13px 5px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(17px, 4.5vw, 22px);
+      line-height: 1.15;
+      letter-spacing: 0.03em;
+      color: #f4d5dc;
+      background-color: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(228, 150, 166, 0.34);
+      border-radius: 999px;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: floatNote 1.85s ease-out forwards;
+    }
+
+    @keyframes floatNote {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -35%) scale(0.92);
+      }
+      18% {
+        opacity: 0.96;
+        transform: translate(-50%, -55%) scale(1);
+      }
+      72% {
+        opacity: 0.78;
+        transform: translate(-50%, -95%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -125%) scale(0.98);
+      }
     }
 
     /* Hidden safe-area probe for accurate Canvas insets */
@@ -308,7 +402,43 @@
 
   <main id="heart-screen" aria-hidden="true">
     <canvas id="heart-canvas" aria-label="Я тебе кохаю, Полічка"></canvas>
-    <button id="replay-btn" type="button">Ще раз</button>
+    <div id="together-counter" aria-live="polite"></div>
+    <button
+      id="sound-btn"
+      class="corner-btn"
+      type="button"
+      aria-label="Увімкнути або вимкнути звук"
+    >
+      <svg
+        class="icon-unmuted"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M11 5L6 9H3v6h3l5 4V5z" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+        <path d="M18.5 5.8a8.8 8.8 0 0 1 0 12.4" />
+      </svg>
+      <svg
+        class="icon-muted"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M11 5L6 9H3v6h3l5 4V5z" />
+        <line x1="22" y1="9" x2="16" y2="15" />
+        <line x1="16" y1="9" x2="22" y2="15" />
+      </svg>
+    </button>
+    <button id="replay-btn" class="corner-btn" type="button">Ще раз</button>
   </main>
 
   <script>
@@ -372,6 +502,28 @@
       const DEDICATION_LINE_2 = 'Полічка';
       const DEDICATION_COLOR = '#f8eef0';
 
+      // Quiet counter date: 20.06.2026
+      const TOGETHER_SINCE = new Date(2026, 5, 20);
+
+      // Floating notes on heart tap
+      const TAP_NOTES = ['кошеня', 'поля', 'любима', 'кіцюня', 'красуня'];
+
+      // Music settings
+      const MUSIC_TARGET_VOLUME = 0.55;
+      const MUSIC_FADE_MS = 2200;
+
+      // Subtle tactile cadence synchronized with heart assembly
+      const ASSEMBLY_HAPTICS = [
+        { at: 180, kind: 'impact', style: 'soft' },
+        { at: 460, kind: 'impact', style: 'light' },
+        { at: 780, kind: 'impact', style: 'soft' },
+        { at: 1120, kind: 'impact', style: 'light' },
+        { at: 1480, kind: 'impact', style: 'soft' },
+        { at: 1860, kind: 'impact', style: 'light' },
+        { at: 2260, kind: 'impact', style: 'medium' },
+        { at: 2650, kind: 'notify', style: 'success' }
+      ];
+
       const MOSAIC_FONT_FAMILY =
         '"Inter", "Hiragino Sans", "Apple SD Gothic Neo", "PingFang SC", "Microsoft YaHei", "Malgun Gothic", sans-serif';
       const TITLE_FONT_FAMILY = '"Cormorant Garamond", Georgia, serif';
@@ -403,15 +555,24 @@
       const openBtn = document.getElementById('open-btn');
       const heartScreen = document.getElementById('heart-screen');
       const canvas = document.getElementById('heart-canvas');
+      const togetherCounter = document.getElementById('together-counter');
+      const soundBtn = document.getElementById('sound-btn');
       const replayBtn = document.getElementById('replay-btn');
       const safeAreaProbe = document.getElementById('safe-area-probe');
       const ctx = canvas.getContext('2d');
 
       let fontsReadyPromise = null;
       let bgMusic = null;
-      let musicAttempted = false;
+      let musicStarted = false;
+      let musicMissing = false;
+      let musicMuted = false;
+      let musicFadeRafId = null;
+      let musicFadedIn = false;
       let transitionStarted = false;
       let heartActive = false;
+      let hapticsFired = new Set();
+      let noteBag = [];
+      let lastNote = '';
 
       let scene = null;
       let rafId = null;
@@ -472,32 +633,194 @@
         return fontsReadyPromise;
       }
 
-      // Optional background music, triggered strictly inside the button click handler
-      function tryStartMusic() {
-        if (musicAttempted) return;
-        musicAttempted = true;
+      function hapticImpact(style) {
         try {
-          const audio = new Audio();
-          audio.loop = true;
-          audio.preload = 'none';
-          audio.volume = 0.55;
-          audio.addEventListener(
-            'error',
-            () => {
-              bgMusic = null;
-            },
-            { once: true }
-          );
-          audio.src = './music.mp3';
-          bgMusic = audio;
-          const playPromise = audio.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {
-              bgMusic = null;
-            });
+          tg?.HapticFeedback?.impactOccurred?.(style);
+        } catch (_) {}
+      }
+
+      function hapticNotify(type) {
+        try {
+          tg?.HapticFeedback?.notificationOccurred?.(type);
+        } catch (_) {}
+      }
+
+      function getDaysTogetherText() {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffMs = today.getTime() - TOGETHER_SINCE.getTime();
+        const days = Math.max(0, Math.floor(diffMs / 86400000));
+        const mod100 = days % 100;
+        const mod10 = days % 10;
+        let word = 'днів';
+        if (mod100 < 11 || mod100 > 14) {
+          if (mod10 === 1) word = 'день';
+          else if (mod10 >= 2 && mod10 <= 4) word = 'дні';
+        }
+        return `разом уже ${days} ${word}`;
+      }
+
+      function pickNextTapNote() {
+        if (noteBag.length === 0) {
+          noteBag = TAP_NOTES.slice();
+          for (let i = noteBag.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = noteBag[i];
+            noteBag[i] = noteBag[j];
+            noteBag[j] = tmp;
+          }
+          if (noteBag.length > 1 && noteBag[0] === lastNote) {
+            const tmp = noteBag[0];
+            noteBag[0] = noteBag[noteBag.length - 1];
+            noteBag[noteBag.length - 1] = tmp;
+          }
+        }
+        const next = noteBag.shift();
+        lastNote = next;
+        return next;
+      }
+
+      function spawnTapNote(clientX, clientY) {
+        const text = pickNextTapNote();
+        const el = document.createElement('span');
+        el.className = 'tap-note';
+        el.textContent = text;
+        let x = clientX;
+        let y = clientY;
+        // Avoid covering the central dedication text
+        if (scene && scene.dedication) {
+          const d = scene.dedication;
+          const dx = (x - d.cx) / (d.rx + 18);
+          const dy = (y - d.cy) / (d.ry + 28);
+          if (dx * dx + dy * dy <= 1) {
+            y = d.cy - d.ry - 26;
+          }
+        }
+        const safeX = clamp(x, 62, window.innerWidth - 62);
+        const safeY = clamp(y, 68, window.innerHeight - 92);
+        el.style.left = `${safeX}px`;
+        el.style.top = `${safeY}px`;
+        el.addEventListener('animationend', () => el.remove(), { once: true });
+        heartScreen.appendChild(el);
+      }
+
+      function cancelMusicFade() {
+        if (musicFadeRafId !== null) {
+          cancelAnimationFrame(musicFadeRafId);
+          musicFadeRafId = null;
+        }
+      }
+
+      function startMusicFadeIn(audio) {
+        if (musicFadedIn || musicMuted) return;
+        musicFadedIn = true;
+        cancelMusicFade();
+        try {
+          audio.volume = 0;
+        } catch (_) {
+          return;
+        }
+        const start = performance.now();
+        function step(now) {
+          if (!bgMusic || musicMuted) {
+            musicFadeRafId = null;
+            return;
+          }
+          const t = clamp((now - start) / MUSIC_FADE_MS, 0, 1);
+          const eased = easeInOutSine(t);
+          try {
+            audio.volume = MUSIC_TARGET_VOLUME * eased;
+          } catch (_) {
+            musicFadeRafId = null;
+            return;
+          }
+          if (t < 1) {
+            musicFadeRafId = requestAnimationFrame(step);
+          } else {
+            musicFadeRafId = null;
+          }
+        }
+        musicFadeRafId = requestAnimationFrame(step);
+      }
+
+      function syncSoundButton() {
+        soundBtn.classList.toggle('is-muted', musicMuted);
+        if (musicMissing) {
+          soundBtn.classList.remove('is-visible');
+        } else if (heartActive) {
+          soundBtn.classList.add('is-visible');
+        }
+      }
+
+      // Optional background music: tries to start on open, with automatic unlock on first tap if blocked
+      function cleanupMusicUnlockListeners() {
+        document.removeEventListener('pointerdown', handleFirstGestureForMusic, true);
+        document.removeEventListener('touchstart', handleFirstGestureForMusic, true);
+        document.removeEventListener('keydown', handleFirstGestureForMusic, true);
+      }
+
+      function handleFirstGestureForMusic() {
+        if (musicStarted || musicMissing || musicMuted) {
+          if (musicStarted || musicMissing) cleanupMusicUnlockListeners();
+          return;
+        }
+        tryStartMusic();
+      }
+
+      function tryStartMusic() {
+        if (musicStarted || musicMissing || musicMuted) return;
+        try {
+          if (!bgMusic) {
+            const audio = new Audio();
+            audio.loop = true;
+            audio.preload = 'auto';
+            try {
+              audio.volume = 0;
+            } catch (_) {}
+            audio.addEventListener(
+              'error',
+              () => {
+                musicMissing = true;
+                cancelMusicFade();
+                bgMusic = null;
+                cleanupMusicUnlockListeners();
+                syncSoundButton();
+              },
+              { once: true }
+            );
+            audio.src = './music.mp3';
+            bgMusic = audio;
+          }
+          const playPromise = bgMusic.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => {
+                musicStarted = true;
+                cleanupMusicUnlockListeners();
+                startMusicFadeIn(bgMusic);
+                syncSoundButton();
+              })
+              .catch((err) => {
+                if (err && err.name === 'NotSupportedError') {
+                  musicMissing = true;
+                  cancelMusicFade();
+                  bgMusic = null;
+                  cleanupMusicUnlockListeners();
+                  syncSoundButton();
+                }
+              });
+          } else {
+            musicStarted = true;
+            cleanupMusicUnlockListeners();
+            startMusicFadeIn(bgMusic);
+            syncSoundButton();
           }
         } catch (_) {
+          musicMissing = true;
+          cancelMusicFade();
           bgMusic = null;
+          cleanupMusicUnlockListeners();
+          syncSoundButton();
         }
       }
 
@@ -599,7 +922,7 @@
 
         const padX = isNarrow ? Math.max(16, safeW * 0.045) : Math.max(44, safeW * 0.075);
         const padTop = isNarrow ? Math.max(26, safeH * 0.055) : Math.max(34, safeH * 0.06);
-        const padBottom = isNarrow ? Math.max(66, safeH * 0.09) : Math.max(54, safeH * 0.08);
+        const padBottom = isNarrow ? Math.max(92, safeH * 0.13) : Math.max(76, safeH * 0.11);
 
         const availW = Math.max(100, (safeW - padX * 2) / HEART_PULSE_RESERVE);
         const availH = Math.max(100, (safeH - padTop - padBottom) / HEART_PULSE_RESERVE);
@@ -1160,6 +1483,69 @@
         return 1 + beat * PULSE_MAX_AMP * ramp;
       }
 
+      function updateCounterPosition(geom) {
+        togetherCounter.textContent = getDaysTogetherText();
+        const insets = getSafeInsets();
+        const maxTop = geom.viewH - insets.bottom - 62;
+        const desiredTop = geom.maxY + clamp(geom.height * 0.06, 18, 32);
+        togetherCounter.style.top = `${Math.min(desiredTop, maxTop)}px`;
+      }
+
+      const SPARK_COLORS = ['#f4d5dc', '#ecbac4', '#e496a6', '#f8eef0'];
+      const sparks = [];
+      let lastFrameNow = 0;
+
+      function buildStars(viewW, viewH, geom, dedication) {
+        const rng = createRng(777);
+        const targetCount = viewW < 520 ? 24 : 32;
+        const stars = [];
+        let attempts = 0;
+        while (stars.length < targetCount && attempts < 220) {
+          attempts += 1;
+          const x = rng() * viewW;
+          const y = rng() * viewH;
+          // Keep the heart's central reading area completely calm and pure black
+          const dxD = (x - dedication.cx) / (dedication.rx * 1.45);
+          const dyD = (y - dedication.cy) / (dedication.ry * 1.65);
+          if (dxD * dxD + dyD * dyD < 1) continue;
+          // Slightly skip the immediate heart interior so stars frame the silhouette
+          const dxH = (x - geom.cx) / (geom.width * 0.44);
+          const dyH = (y - geom.cy) / (geom.height * 0.44);
+          if (dxH * dxH + dyH * dyH < 1) continue;
+
+          const isRose = rng() > 0.68;
+          stars.push({
+            x,
+            y,
+            r: 0.65 + rng() * 0.75,
+            baseAlpha: 0.1 + rng() * 0.2,
+            phase: rng() * Math.PI * 2,
+            speed: 0.35 + rng() * 0.55,
+            color: isRose ? '#e496a6' : '#f8eef0'
+          });
+        }
+        return stars;
+      }
+
+      function spawnLightDust(x, y) {
+        const count = 6 + Math.floor(Math.random() * 2);
+        const now = performance.now();
+        for (let i = 0; i < count; i += 1) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
+          const speed = 22 + Math.random() * 36;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 12,
+            r: 1.15 + Math.random() * 1.25,
+            color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
+            born: now,
+            life: 900 + Math.random() * 450
+          });
+        }
+      }
+
       function buildScene() {
         const viewW = window.innerWidth;
         const viewH = window.innerHeight;
@@ -1175,8 +1561,10 @@
         const geom = buildHeartGeometry(viewW, viewH);
         const dedication = buildDedication(ctx, geom);
         const words = packMosaicWords(ctx, geom, dedication);
+        const stars = buildStars(viewW, viewH, geom, dedication);
+        updateCounterPosition(geom);
 
-        scene = { viewW, viewH, dpr, geom, dedication, words };
+        scene = { viewW, viewH, dpr, geom, dedication, words, stars };
         lastViewportW = viewW;
         lastViewportH = viewH;
         lastDpr = dpr;
@@ -1188,16 +1576,52 @@
           return;
         }
 
+        const dt = lastFrameNow ? Math.min((now - lastFrameNow) * 0.001, 0.05) : 0.016;
+        lastFrameNow = now;
+
         const elapsed = now - animStartTime;
-        const { viewW, viewH, dpr, geom, dedication, words } = scene;
+        const { viewW, viewH, dpr, geom, dedication, words, stars } = scene;
+
+        // Rhythmic tactile pulses while the heart assembles from phrases
+        for (let i = 0; i < ASSEMBLY_HAPTICS.length; i += 1) {
+          const h = ASSEMBLY_HAPTICS[i];
+          if (elapsed >= h.at && !hapticsFired.has(i)) {
+            hapticsFired.add(i);
+            if (elapsed - h.at < 350) {
+              if (h.kind === 'notify') hapticNotify(h.style);
+              else hapticImpact(h.style);
+            }
+          }
+        }
+
+        // Gently show the "together" counter once the dedication appears
+        togetherCounter.classList.toggle('is-visible', elapsed >= TITLE_LINE2_START + 250);
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, viewW, viewH);
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, viewW, viewH);
 
-        const pulseScale = getHeartbeatScale(elapsed);
         const tSec = elapsed * 0.001;
+
+        // Subtle starry background framing the heart
+        const starFade = easeOutCubic(elapsed / 1600);
+        if (starFade > 0 && stars.length > 0) {
+          ctx.shadowBlur = 0;
+          ctx.shadowColor = 'transparent';
+          for (let i = 0; i < stars.length; i += 1) {
+            const st = stars[i];
+            const twinkle = 0.65 + 0.35 * Math.sin(tSec * st.speed + st.phase);
+            ctx.globalAlpha = st.baseAlpha * twinkle * starFade;
+            ctx.fillStyle = st.color;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        const pulseScale = getHeartbeatScale(elapsed);
 
         ctx.save();
         ctx.translate(geom.cx, geom.cy);
@@ -1266,6 +1690,33 @@
 
         ctx.restore();
 
+        // Quiet dust-of-light sparks released on tap
+        if (sparks.length > 0) {
+          const drag = Math.pow(0.28, dt);
+          for (let i = sparks.length - 1; i >= 0; i -= 1) {
+            const p = sparks[i];
+            const age = now - p.born;
+            if (age >= p.life) {
+              sparks.splice(i, 1);
+              continue;
+            }
+            const u = age / p.life;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= drag;
+            p.vy *= drag;
+            p.vy -= 8 * dt;
+            const alpha = Math.sin(u * Math.PI) * (1 - u * 0.35) * 0.82;
+            const r = p.r * (1 - u * 0.45);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, Math.max(0.4, r), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
         savedElapsed = elapsed;
         rafId = requestAnimationFrame(drawFrame);
       }
@@ -1277,7 +1728,11 @@
         }
         const now = performance.now();
         animStartTime = resetTimeline ? now : now - savedElapsed;
-        if (resetTimeline) savedElapsed = 0;
+        if (resetTimeline) {
+          savedElapsed = 0;
+          hapticsFired.clear();
+          togetherCounter.classList.remove('is-visible');
+        }
         rafId = requestAnimationFrame(drawFrame);
       }
 
@@ -1313,8 +1768,9 @@
       openBtn.addEventListener('click', () => {
         if (transitionStarted) return;
         transitionStarted = true;
+        hapticImpact('medium');
 
-        // Start optional audio strictly inside the user gesture handler
+        // Start optional audio if not yet running (unlocks cleanly inside user gesture)
         tryStartMusic();
 
         introScreen.classList.add('is-hidden');
@@ -1327,14 +1783,54 @@
           buildScene();
           startLoop(true);
           setTimeout(() => {
-            if (heartActive) replayBtn.classList.add('is-visible');
+            if (heartActive) {
+              replayBtn.classList.add('is-visible');
+              syncSoundButton();
+            }
           }, 900);
         });
       });
 
-      replayBtn.addEventListener('click', () => {
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (musicMissing) return;
+        hapticImpact('light');
+        musicMuted = !musicMuted;
+        if (bgMusic) {
+          bgMusic.muted = musicMuted;
+          if (musicMuted) {
+            cancelMusicFade();
+          } else {
+            if (!musicFadedIn) {
+              startMusicFadeIn(bgMusic);
+            } else {
+              try {
+                bgMusic.volume = MUSIC_TARGET_VOLUME;
+              } catch (_) {}
+            }
+            if (!musicStarted) {
+              tryStartMusic();
+            }
+          }
+        } else if (!musicMuted) {
+          tryStartMusic();
+        }
+        syncSoundButton();
+      });
+
+      replayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         if (!heartActive || !scene) return;
+        hapticImpact('light');
         startLoop(true);
+      });
+
+      heartScreen.addEventListener('click', (e) => {
+        if (!heartActive) return;
+        if (e.target.closest('button')) return;
+        hapticImpact('soft');
+        spawnLightDust(e.clientX, e.clientY);
+        spawnTapNote(e.clientX, e.clientY);
       });
 
       window.addEventListener('resize', scheduleResize, { passive: true });
@@ -1352,6 +1848,13 @@
       // Kick off font loading immediately so fonts are ready before user clicks
       loadRequiredFonts();
       runTypewriter();
+
+      // Try starting background music as soon as the Mini App opens;
+      // if autoplay is blocked (e.g. iOS), unlock cleanly on first tap.
+      document.addEventListener('pointerdown', handleFirstGestureForMusic, { capture: true, passive: true });
+      document.addEventListener('touchstart', handleFirstGestureForMusic, { capture: true, passive: true });
+      document.addEventListener('keydown', handleFirstGestureForMusic, { capture: true, passive: true });
+      tryStartMusic();
     })();
   </script>
 </body>
