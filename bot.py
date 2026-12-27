@@ -241,6 +241,7 @@ ACTION_ITEMS: Dict[str, Tuple[str, str, str]] = {
 class BotForm(StatesGroup):
     waiting_note = State()
     waiting_custom_action = State()
+    waiting_custom_mood = State()
 
 
 class StateStore:
@@ -608,6 +609,7 @@ def build_mood_keyboard() -> InlineKeyboardMarkup:
                 for key, (label, _, _) in chunk
             ]
         )
+    rows.append([InlineKeyboardButton(text="написати своє ✍️", callback_data="mood:custom")])
     rows.append([InlineKeyboardButton(text="назад у меню", callback_data="menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -745,7 +747,7 @@ async def handle_mood_cmd(message: Message, state: FSMContext) -> None:
     await state.clear()
     await store.remember_subscriber(message.chat.id)
     await message.answer(
-        "як ти зараз почуваєшся, кошеня? натисни - і я одразу передам йому сигнал 🐾",
+        "як ти зараз почуваєшся, кошеня? обери або напиши своє 🐾",
         reply_markup=build_mood_keyboard(),
     )
 
@@ -835,6 +837,32 @@ async def process_custom_action(message: Message, state: FSMContext, bot: Bot) -
         )
 
 
+@router.message(BotForm.waiting_custom_mood)
+async def process_custom_mood(message: Message, state: FSMContext, bot: Bot) -> None:
+    text = (message.text or "").strip()
+    if not text:
+        await message.answer(
+            "напиши текстом, який у тебе зараз настрій ✍️",
+            reply_markup=build_cancel_keyboard("menu:mood"),
+        )
+        return
+
+    await state.clear()
+    short_text = text[:300]
+    await message.answer(
+        f"передав йому твій настрій:\n«{short_text}» 🤍",
+        reply_markup=build_back_keyboard(),
+    )
+
+    if message.from_user is not None:
+        await notify_owner(
+            bot,
+            message.from_user.id,
+            f"🐾 Настрій від {format_sender_name(message.from_user)}:",
+            short_text,
+        )
+
+
 # Callbacks
 @router.callback_query(F.data == "menu:home")
 async def cb_menu_home(callback: CallbackQuery, state: FSMContext) -> None:
@@ -895,8 +923,19 @@ async def cb_menu_mood(callback: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
     await safe_edit_or_send(
         callback,
-        "як ти зараз почуваєшся, кошеня? натисни - і я одразу передам йому сигнал 🐾",
+        "як ти зараз почуваєшся, кошеня? обери або напиши своє 🐾",
         build_mood_keyboard(),
+    )
+    await callback.answer()
+
+
+@router.callback_query(F.data == "mood:custom")
+async def cb_mood_custom(callback: CallbackQuery, state: FSMContext) -> None:
+    await state.set_state(BotForm.waiting_custom_mood)
+    await safe_edit_or_send(
+        callback,
+        "напиши одним повідомленням, який у тебе зараз настрій, кошеня ✍️",
+        build_cancel_keyboard("menu:mood"),
     )
     await callback.answer()
 
