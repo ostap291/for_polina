@@ -409,7 +409,8 @@
 
       let fontsReadyPromise = null;
       let bgMusic = null;
-      let musicAttempted = false;
+      let musicStarted = false;
+      let musicMissing = false;
       let transitionStarted = false;
       let heartActive = false;
 
@@ -472,32 +473,63 @@
         return fontsReadyPromise;
       }
 
-      // Optional background music, triggered strictly inside the button click handler
+      // Optional background music: tries to start on open, with automatic unlock on first tap if blocked
+      function cleanupMusicUnlockListeners() {
+        document.removeEventListener('pointerdown', handleFirstGestureForMusic, true);
+        document.removeEventListener('touchstart', handleFirstGestureForMusic, true);
+        document.removeEventListener('keydown', handleFirstGestureForMusic, true);
+      }
+
+      function handleFirstGestureForMusic() {
+        if (musicStarted || musicMissing) {
+          cleanupMusicUnlockListeners();
+          return;
+        }
+        tryStartMusic();
+      }
+
       function tryStartMusic() {
-        if (musicAttempted) return;
-        musicAttempted = true;
+        if (musicStarted || musicMissing) return;
         try {
-          const audio = new Audio();
-          audio.loop = true;
-          audio.preload = 'none';
-          audio.volume = 0.55;
-          audio.addEventListener(
-            'error',
-            () => {
-              bgMusic = null;
-            },
-            { once: true }
-          );
-          audio.src = './music.mp3';
-          bgMusic = audio;
-          const playPromise = audio.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {
-              bgMusic = null;
-            });
+          if (!bgMusic) {
+            const audio = new Audio();
+            audio.loop = true;
+            audio.preload = 'auto';
+            audio.volume = 0.55;
+            audio.addEventListener(
+              'error',
+              () => {
+                musicMissing = true;
+                bgMusic = null;
+                cleanupMusicUnlockListeners();
+              },
+              { once: true }
+            );
+            audio.src = './music.mp3';
+            bgMusic = audio;
+          }
+          const playPromise = bgMusic.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => {
+                musicStarted = true;
+                cleanupMusicUnlockListeners();
+              })
+              .catch((err) => {
+                if (err && err.name === 'NotSupportedError') {
+                  musicMissing = true;
+                  bgMusic = null;
+                  cleanupMusicUnlockListeners();
+                }
+              });
+          } else {
+            musicStarted = true;
+            cleanupMusicUnlockListeners();
           }
         } catch (_) {
+          musicMissing = true;
           bgMusic = null;
+          cleanupMusicUnlockListeners();
         }
       }
 
@@ -1352,6 +1384,13 @@
       // Kick off font loading immediately so fonts are ready before user clicks
       loadRequiredFonts();
       runTypewriter();
+
+      // Try starting background music as soon as the Mini App opens;
+      // if autoplay is blocked (e.g. iOS), unlock cleanly on first tap.
+      document.addEventListener('pointerdown', handleFirstGestureForMusic, { capture: true, passive: true });
+      document.addEventListener('touchstart', handleFirstGestureForMusic, { capture: true, passive: true });
+      document.addEventListener('keydown', handleFirstGestureForMusic, { capture: true, passive: true });
+      tryStartMusic();
     })();
   </script>
 </body>
