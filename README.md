@@ -1,64 +1,29 @@
-# Інтерактивна романтична веб-сторінка для Telegram Mini App + бот
+# Інтерактивна романтична веб-сторінка для Telegram Mini App + «Зіфірка» + бот
 
-Мініпроєкт із двоекранною веб-сторінкою (`index.html`) та Telegram-ботом на Python (`bot.py`), готовим до запуску 24/7 через Docker.
+Мініпроєкт із двома Telegram Mini App (`index.html` - серце, `cat.html` - киця-тамагочі «Зіфірка») та Telegram-ботом на Python (`bot.py`), готовим до роботи 24/7 через Docker + Upstash Redis.
 
 ## Файли проєкту
 
-- `index.html` - автономна однофайлова веб-сторінка (термінальне інтро, типографічна мозаїка-серце, зоряне тло, іскорки й фрази на тап, лічильник днів від `20.06.2026`, живий мінімалістичний котик, `HapticFeedback`, фонова музика з fade-in).
+- `index.html` - романтична веб-сторінка (термінальне інтро, типографічна мозаїка-серце, зоряне тло, іскорки й фрази на тап, лічильник днів від `20.06.2026`, живий мінімалістичний котик, `HapticFeedback`, музика з fade-in).
+- `cat.html` - окрема Mini App «Зіфірка» (живий анімований котик, погладжування пальцем і «кусь» животика, меню їжі з зефірками, 20-секундна міні-гра «Злови вогник», 6 аксесуарів у шафі, стрік турботи, рівні дружби, досягнення, нічничок).
 - `bot.py` - Telegram-бот на Python 3.10+ (`aiogram` v3):
-  - 4 inline-картки на вибір (`@username_бота `);
-  - `/start` із меню (`відкрити`, `скільки ми разом`, `комплімент`, `відкрий, коли...`, `мій настрій`);
-  - `/compliment` - теплі компліменти без повторів підряд;
-  - `/together` - підрахунок днів і місяців від `20.06.2026`;
-  - `/openwhen` - конверти підтримки «Відкрий, коли...»;
-  - `/mood` - кнопка настрою з миттєвим сповіщенням тобі на `OWNER_CHAT_ID`;
-  - `/myid` - показує числовий `chat_id`;
-  - автоматичне привітання 20-го числа кожного місяця о `10:00` за Києвом (та в річницю);
-  - вбудований HTTP healthcheck (`/health`) при заданому `PORT` для хмарного хостингу 24/7.
-- `Dockerfile` та `.dockerignore` - готовий контейнер для деплою без термінала.
-- `requirements.txt` - Python-залежності.
+  - 2 inline-картки з іконками (`щось важливе 🤍` та `ще сюрпризи 🐾`);
+  - `/start` із повним меню (серце, Зіфірка, статистика, 36 компліментів, 5 конвертів «відкрий, коли...», 14 настроїв, 8 швидких дій + «написати своє», спільні нотатки);
+  - постійне збереження спільних нотаток і підписників у **Upstash Redis** (`REDIS_URL`, із резервним локальним `bot_state.json`);
+  - автоматичне привітання 20-го числа кожного місяця о `10:00` за Києвом (+ річниця);
+  - вбудований HTTP healthcheck (`/` та `/health`) для 24/7 хостингу.
+- `icons/` - 4 мінімалістичні PNG-аватарки `256x256`.
+- `Dockerfile` та `.dockerignore` - готовий контейнер для деплою 24/7.
+- `requirements.txt` - Python-залежності (`aiogram`, `python-dotenv`, `tzdata`, `redis`).
 - `.env.example` - шаблон змінних оточення.
-- `music.mp3` (опціонально) - фонова музика поруч із `index.html`.
 
-## 1. Деплой веб-сторінки на GitHub Pages
+## Деплой 24/7 (Render + Upstash Redis + cron-job.org)
 
-1. Відкрий репозиторій на GitHub -> **Settings** -> **Pages**.
-2. Обери **Source: Deploy from a branch**, гілку `main` та папку `/ (root)` -> **Save**.
-3. Отриманий HTTPS-URL встав у змінну `WEB_APP_URL`.
-
-## 2. Налаштування бота через `@BotFather`
-
-1. `/newbot` -> отримай `BOT_TOKEN`.
-2. `/setinline` -> увімкни Inline Mode.
-3. `/newapp` -> вкажи `WEB_APP_URL`, отримай `MINI_APP_LINK` формату `https://t.me/username_бота/app`.
-
-## 3. Запуск 24/7 без твого термінала (Koyeb / Railway / Render)
-
-Найзручніше задеплоїти прямо з GitHub-репозиторію через `Dockerfile`:
-
-### Варіант A: Koyeb (безкоштовний Nano-інстанс із Docker)
-1. Зареєструйся на https://www.koyeb.com через GitHub.
-2. Натисни **Create Service** -> **Web Service** -> **GitHub** -> обери свій репозиторій `for_polina` (гілка `main`).
-3. У розділі **Builder** вибери **Dockerfile** (порт `8000`, health check шлях `/health`).
-4. У **Environment variables** додай:
-   - `BOT_TOKEN`
-   - `MINI_APP_LINK`
-   - `WEB_APP_URL`
-   - `OWNER_CHAT_ID` (дізнайся командою `/myid` у боті)
-   - `TARGET_CHAT_ID` (опціонально - її `chat_id` для привітань 20-го числа)
-5. Натисни **Deploy** - за 1-2 хвилини бот працюватиме 24/7 навіть коли твій Mac вимкнений.
-
-### Варіант B: Render / Railway / Fly.io
-Підходить той самий `Dockerfile`: обери деплой із GitHub через Docker, пропиши змінні оточення з `.env.example` і відкрий порт `8000` (або той, що платформа передає в `PORT`).
-
-> Примітка: на безкоштовних планах деяких платформ контейнер може «засинати» без вхідних запитів. Налаштуй безкоштовний пінг на `https://<твій-домен-хостингу>/health` раз на 5-10 хвилин через UptimeRobot або cron-job.org - тоді бот не засинатиме ніколи.
-
-## 4. Локальний запуск (для перевірки)
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python bot.py
-```
+1. **GitHub Pages:** у репозиторії **Settings** -> **Pages** -> `main` / `/ (root)` -> публікує `index.html`, `cat.html`, `music.mp3` та `icons/`.
+2. **Upstash Redis (безкоштовно, щоб нотатки не стирались на Render):**
+   - Зайди на https://upstash.com через GitHub -> **Create Database** (Free, регіон Europe).
+   - У розділі **Details / Connect** скопіюй **Redis URL** (починається з `rediss://default:...`).
+   - У Render -> твій сервіс -> **Environment** -> додай `REDIS_URL` = це посилання -> **Save, rebuild, and deploy**.
+3. **Render (Web Service, Docker, Free):**
+   - Пропиши `BOT_TOKEN`, `MINI_APP_LINK`, `WEB_APP_URL`, `OWNER_CHAT_ID` (дізнайся через `/myid`), `REDIS_URL`, опціонально `TARGET_CHAT_ID`.
+4. **cron-job.org:** пінг `GET` раз на 5-10 хвилин на `https://<твій-сервіс>.onrender.com/health`, щоб Render не засинав.

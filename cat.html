@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Cpath d='M9 24 C8 20 8.5 15 10.5 13 L10 7.5 L14 10 C15.2 9.6 16.8 9.6 18 10 L22 7.5 L21.5 13 C23.5 15 24 20 23 24 C20 25.5 12 25.5 9 24 Z' fill='%23e496a6'/%3E%3C/svg%3E"
+  />
+  <title>Зіфірка</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #000000;
+      --rose: #e496a6;
+      --rose-deep: #b8445c;
+      --rose-soft: #f4d5dc;
+      --cream: #f8eef0;
+      --muted: rgba(248, 238, 240, 0.56);
+      --border: rgba(248, 238, 240, 0.14);
+      --glass: rgba(255, 255, 255, 0.04);
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Ambient sky & particles canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Sleep dimming veil */
+    #night-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 48%,
+        rgba(228, 150, 166, 0.09) 0%,
+        rgba(0, 0, 0, 0.52) 62%,
+        rgba(0, 0, 0, 0.72) 100%
+      );
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    body.is-sleeping #night-veil {
+      opacity: 1;
+    }
+
+    /* App layout */
+    .app {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pet-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pet-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(26px, 6.8vw, 32px);
+      line-height: 1;
+      color: var(--cream);
+      letter-spacing: 0.01em;
+    }
+
+    .pet-rank {
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .top-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--rose-soft);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .stat-pill svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    #lamp-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--rose-soft);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    #lamp-btn:active {
+      transform: scale(0.94);
+    }
+
+    body.is-sleeping #lamp-btn {
+      border-color: rgba(228, 150, 166, 0.55);
+      background: rgba(228, 150, 166, 0.14);
+      color: var(--cream);
+    }
+
+    #lamp-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Stage area */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Thought bubble */
+    .thought-slot {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+    }
+
+    #thought-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(19px, 5vw, 24px);
+      line-height: 1.2;
+      text-align: center;
+      color: var(--rose-soft);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #thought-bubble.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Cat container */
+    .cat-stage-wrap {
+      position: relative;
+      width: clamp(200px, 56vw, 256px);
+      height: clamp(178px, 50vw, 224px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .cat-aura {
+      position: absolute;
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(228, 150, 166, 0.14) 0%,
+        rgba(184, 68, 92, 0.04) 52%,
+        rgba(0, 0, 0, 0) 76%
+      );
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    body.is-sleeping .cat-aura {
+      opacity: 0.65;
+      transform: scale(0.92);
+    }
+
+    #zefirka-svg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cat-body-group {
+      transform-origin: 110px 158px;
+      animation: catBreathe 4.2s ease-in-out infinite;
+    }
+
+    body.is-sleeping .cat-body-group {
+      animation: catSleepBreathe 5.4s ease-in-out infinite;
+    }
+
+    .cat-stage-wrap.is-happy .cat-body-group {
+      animation: catBounce 0.44s ease-in-out 2;
+    }
+
+    .cat-stage-wrap.is-bite .cat-body-group {
+      animation: catWiggle 0.36s ease-in-out 2;
+    }
+
+    .cat-stage-wrap.is-eating .cat-body-group {
+      animation: catEatNod 0.35s ease-in-out 3;
+    }
+
+    .cat-tail {
+      transform-origin: 158px 146px;
+      animation: tailSway 4.4s ease-in-out infinite;
+    }
+
+    body.is-sleeping .cat-tail {
+      animation-duration: 8s;
+    }
+
+    .cat-stage-wrap.is-happy .cat-tail {
+      animation-duration: 1.4s;
+    }
+
+    .cat-ear-left {
+      transform-origin: 76px 76px;
+      animation: earTwitch 8.5s ease-in-out infinite;
+    }
+
+    .cat-eyes-normal {
+      transform-origin: 110px 96px;
+      animation: catBlink 4.8s ease-in-out infinite;
+    }
+
+    .cat-eyes-happy,
+    .cat-eyes-sleep,
+    .cat-eyes-hungry,
+    .cat-eyes-playful,
+    .cat-blush,
+    .cat-mouth-open,
+    .cat-paws-up {
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .cat-stage-wrap[data-mood="happy"] .cat-eyes-normal,
+    .cat-stage-wrap[data-mood="sleep"] .cat-eyes-normal,
+    .cat-stage-wrap[data-mood="hungry"] .cat-eyes-normal,
+    .cat-stage-wrap[data-mood="bite"] .cat-eyes-normal {
+      opacity: 0;
+      animation: none;
+    }
+
+    .cat-stage-wrap[data-mood="happy"] .cat-eyes-happy,
+    .cat-stage-wrap[data-mood="happy"] .cat-blush {
+      opacity: 1;
+    }
+
+    .cat-stage-wrap[data-mood="sleep"] .cat-eyes-sleep {
+      opacity: 1;
+    }
+
+    .cat-stage-wrap[data-mood="hungry"] .cat-eyes-hungry {
+      opacity: 1;
+    }
+
+    .cat-stage-wrap[data-mood="bite"] .cat-eyes-playful,
+    .cat-stage-wrap[data-mood="bite"] .cat-blush,
+    .cat-stage-wrap[data-mood="bite"] .cat-paws-up {
+      opacity: 1;
+    }
+
+    .cat-stage-wrap.is-eating .cat-mouth-open,
+    .cat-stage-wrap.is-eating .cat-blush {
+      opacity: 1;
+    }
+
+    .cat-acc {
+      display: none;
+    }
+
+    .cat-acc.is-on {
+      display: block;
+    }
+
+    .sleep-zzz {
+      position: absolute;
+      top: 18px;
+      right: 26px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: rgba(228, 150, 166, 0.72);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.is-sleeping .sleep-zzz {
+      animation: zzzFloat 2.8s ease-in-out infinite;
+    }
+
+    .pet-hint {
+      font-size: 11px;
+      color: rgba(248, 238, 240, 0.34);
+      letter-spacing: 0.04em;
+      text-align: center;
+      line-height: 1.45;
+      padding: 0 18px;
+      margin-top: -2px;
+      transition: opacity 0.4s ease;
+    }
+
+    .float-pop {
+      position: fixed;
+      z-index: 30;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 19px;
+      color: var(--rose-soft);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      animation: floatUpPop 1.35s ease-out forwards;
+    }
+
+    body.is-playing .top-bar {
+      opacity: 0.28;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Mini-game overlay inside stage */
+    #game-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #game-layer.is-active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    .game-hud {
+      position: fixed;
+      top: max(64px, calc(env(safe-area-inset-top) + 56px));
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 16px;
+      background: rgba(12, 6, 8, 0.9);
+      border: 1px solid rgba(228, 150, 166, 0.42);
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      white-space: nowrap;
+      color: var(--cream);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .game-stop-btn {
+      background: transparent;
+      border: none;
+      color: var(--rose);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      cursor: pointer;
+      padding-left: 6px;
+      border-left: 1px solid var(--border);
+    }
+
+    .game-orb {
+      position: fixed;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: orbPop 0.25s ease-out;
+      touch-action: manipulation;
+    }
+
+    .game-orb-core {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        #fff7f9 0%,
+        #f4d5dc 35%,
+        rgba(228, 150, 166, 0.55) 68%,
+        rgba(228, 150, 166, 0) 100%
+      );
+      box-shadow: 0 0 18px rgba(228, 150, 166, 0.65);
+      animation: orbPulse 0.9s ease-in-out infinite;
+    }
+
+    /* Stats panel */
+    .bottom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-card {
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stat-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--rose-soft);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(248, 238, 240, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b8445c 0%, #e496a6 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fill.is-low {
+      background: linear-gradient(90deg, #943248 0%, #c95d74 100%);
+    }
+
+    .xp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      color: rgba(248, 238, 240, 0.42);
+    }
+
+    .xp-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(248, 238, 240, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: var(--rose-soft);
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    /* Action dock */
+    .dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 6px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: rgba(248, 238, 240, 0.85);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+      background: rgba(228, 150, 166, 0.12);
+      border-color: rgba(228, 150, 166, 0.48);
+    }
+
+    .dock-btn svg {
+      width: 17px;
+      height: 17px;
+      color: var(--rose);
+    }
+
+    /* Bottom sheet drawers */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.62);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 45;
+      width: 100%;
+      max-width: 480px;
+      max-height: 72dvh;
+      overflow-y: auto;
+      background: #0b0608;
+      border-top: 1px solid rgba(228, 150, 166, 0.25);
+      border-radius: 22px 22px 0 0;
+      padding: 16px 16px max(22px, calc(env(safe-area-inset-bottom) + 14px));
+      transform: translate(-50%, 105%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet.is-open {
+      transform: translate(-50%, 0);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 24px;
+      color: var(--cream);
+    }
+
+    .sheet-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .food-list,
+    .wardrobe-grid,
+    .badge-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .wardrobe-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--cream);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .item-card:active {
+      transform: scale(0.98);
+    }
+
+    .item-card.is-equipped {
+      border-color: rgba(228, 150, 166, 0.62);
+      background: rgba(228, 150, 166, 0.1);
+    }
+
+    .item-card.is-locked {
+      opacity: 0.72;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .item-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--cream);
+    }
+
+    .item-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .item-tag {
+      flex-shrink: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 150, 166, 0.35);
+      color: var(--rose-soft);
+      background: rgba(228, 150, 166, 0.08);
+      white-space: nowrap;
+    }
+
+    .wardrobe-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .badge-row.is-done {
+      border-color: rgba(228, 150, 166, 0.42);
+      background: rgba(228, 150, 166, 0.07);
+    }
+
+    .badge-mark {
+      font-size: 12px;
+      color: var(--rose);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .summary-box {
+      padding: 9px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      text-align: center;
+    }
+
+    .summary-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: var(--rose-soft);
+    }
+
+    .summary-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    @keyframes catBreathe {
+      0%, 100% {
+        transform: scale(1, 1);
+      }
+      50% {
+        transform: scale(1.018, 0.986);
+      }
+    }
+
+    @keyframes catSleepBreathe {
+      0%, 100% {
+        transform: scale(1.02, 0.94) translateY(6px);
+      }
+      50% {
+        transform: scale(1.04, 0.92) translateY(7px);
+      }
+    }
+
+    @keyframes catBounce {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        transform: translateY(-7px) scale(1.03, 0.97);
+      }
+    }
+
+    @keyframes catWiggle {
+      0%, 100% {
+        transform: rotate(0deg);
+      }
+      25% {
+        transform: rotate(-4deg);
+      }
+      75% {
+        transform: rotate(4deg);
+      }
+    }
+
+    @keyframes catEatNod {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(4px) scale(1.02, 0.97);
+      }
+    }
+
+    @keyframes tailSway {
+      0%, 100% {
+        transform: rotate(-5deg);
+      }
+      50% {
+        transform: rotate(10deg);
+      }
+    }
+
+    @keyframes earTwitch {
+      0%, 93%, 100% {
+        transform: rotate(0deg);
+      }
+      95% {
+        transform: rotate(-7deg);
+      }
+      97% {
+        transform: rotate(2deg);
+      }
+    }
+
+    @keyframes catBlink {
+      0%, 92%, 100% {
+        transform: scaleY(1);
+      }
+      96% {
+        transform: scaleY(0.08);
+      }
+    }
+
+    @keyframes zzzFloat {
+      0% {
+        opacity: 0;
+        transform: translate(0, 8px) scale(0.85);
+      }
+      35% {
+        opacity: 0.8;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(12px, -22px) scale(1.06);
+      }
+    }
+
+    @keyframes floatUpPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -20%) scale(0.9);
+      }
+      22% {
+        opacity: 1;
+        transform: translate(-50%, -55%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -145%) scale(0.96);
+      }
+    }
+
+    @keyframes orbPop {
+      from {
+        transform: scale(0.3);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes orbPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.16);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div id="night-veil" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="top-bar">
+      <div class="pet-identity">
+        <h1 class="pet-name">Зіфірка</h1>
+        <div class="pet-rank" id="pet-rank">рівень 1 · маленьке кошеня</div>
+      </div>
+
+      <div class="top-pills">
+        <div class="stat-pill" aria-label="Рибки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 12c-2.5 3.2-6 4.5-9.5 3.5L4 17l1.5-5L4 7l4.5 1.5C12 7.5 15.5 8.8 18 12z" />
+            <circle cx="14.2" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
+          </svg>
+          <span id="fish-count">0</span>
+        </div>
+
+        <div class="stat-pill" aria-label="Днів поспіль">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3c2.5 3.2 5 5.6 5 9.2a5 5 0 0 1-10 0c0-1.6.6-3.1 1.6-4.4.4 1.3 1.2 2 2.2 2.1C10.5 7.4 11.1 5 12 3z" />
+          </svg>
+          <span id="streak-count">1</span>
+        </div>
+
+        <button id="lamp-btn" type="button" aria-label="Нічник і сон">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.4 6.4 0 0 0 10.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="stage">
+      <div class="thought-slot">
+        <div id="thought-bubble" aria-live="polite"></div>
+      </div>
+
+      <div class="cat-stage-wrap" id="cat-stage" data-mood="normal">
+        <div class="cat-aura" aria-hidden="true"></div>
+        <span class="sleep-zzz" aria-hidden="true">zZz</span>
+
+        <svg id="zefirka-svg" viewBox="0 0 220 190" fill="none" aria-label="Киця Зіфірка">
+          <!-- Ground soft shadow -->
+          <ellipse cx="110" cy="166" rx="56" ry="9" fill="rgba(228, 150, 166, 0.08)" />
+
+          <!-- Animated tail -->
+          <path
+            class="cat-tail"
+            d="M156 146 C188 144, 200 116, 188 94 C180 80, 166 86, 171 100"
+            stroke="rgba(228, 150, 166, 0.8)"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+
+          <g class="cat-body-group">
+            <!-- Halo star accessory -->
+            <g class="cat-acc" id="acc-star_halo">
+              <path
+                d="M110 24 Q112 39 127 41 Q112 43 110 58 Q108 43 93 41 Q108 39 110 24 Z"
+                fill="rgba(248, 238, 240, 0.16)"
+                stroke="#f4d5dc"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </g>
+
+            <!-- Crown accessory -->
+            <g class="cat-acc" id="acc-crown">
+              <path
+                d="M89 65 L93 46 L103 55 L110 42 L117 55 L127 46 L131 65 Z"
+                fill="rgba(244, 213, 220, 0.22)"
+                stroke="#f4d5dc"
+                stroke-width="2.3"
+                stroke-linejoin="round"
+              />
+              <circle cx="110" cy="40" r="2.2" fill="#f8eef0" />
+            </g>
+
+            <!-- Left ear -->
+            <g class="cat-ear-left">
+              <path
+                d="M72 82 L66 44 L94 64"
+                fill="rgba(228, 150, 166, 0.11)"
+                stroke="#e496a6"
+                stroke-width="3.2"
+                stroke-linejoin="round"
+              />
+              <path d="M75 74 L72 54 L87 65" fill="rgba(228, 150, 166, 0.24)" />
+            </g>
+
+            <!-- Right ear -->
+            <g>
+              <path
+                d="M148 82 L154 44 L126 64"
+                fill="rgba(228, 150, 166, 0.11)"
+                stroke="#e496a6"
+                stroke-width="3.2"
+                stroke-linejoin="round"
+              />
+              <path d="M145 74 L148 54 L133 65" fill="rgba(228, 150, 166, 0.24)" />
+            </g>
+
+            <!-- Pink bow accessory on right ear -->
+            <g class="cat-acc" id="acc-bow">
+              <path
+                d="M144 58 C134 48, 128 58, 138 66 C128 72, 136 80, 145 70 C156 80, 164 70, 153 64 C162 56, 154 46, 144 58 Z"
+                fill="rgba(228, 150, 166, 0.85)"
+                stroke="#f8eef0"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <circle cx="145" cy="63" r="3.4" fill="#f8eef0" />
+            </g>
+
+            <!-- Main cozy body + head silhouette -->
+            <path
+              d="M66 156 C58 134, 62 104, 72 84 C79 68, 93 61, 110 61 C127 61, 141 68, 148 84 C158 104, 162 134, 154 156 C142 164, 78 164, 66 156 Z"
+              fill="#0e0609"
+              stroke="#e496a6"
+              stroke-width="3.2"
+              stroke-linejoin="round"
+            />
+
+            <!-- Soft chest belly fluff -->
+            <ellipse cx="110" cy="137" rx="24" ry="18" fill="rgba(228, 150, 166, 0.08)" />
+
+            <!-- Cozy scarf accessory -->
+            <g class="cat-acc" id="acc-scarf">
+              <path
+                d="M73 116 Q110 128 147 116 Q150 125 145 129 Q110 140 75 129 Q70 125 73 116 Z"
+                fill="rgba(201, 93, 116, 0.82)"
+                stroke="#f4d5dc"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M124 127 L132 150 L144 146 L138 125 Z"
+                fill="rgba(201, 93, 116, 0.82)"
+                stroke="#f4d5dc"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+            </g>
+
+            <!-- Heart collar accessory -->
+            <g class="cat-acc" id="acc-heart_collar">
+              <path
+                d="M76 118 Q110 129 144 118"
+                stroke="#f4d5dc"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <path
+                d="M110 138 C109 138 100 132 100 126 C100 123 102.5 121 105.5 121 C107.5 121 109.2 122.2 110 124 C110.8 122.2 112.5 121 114.5 121 C117.5 121 120 123 120 126 C120 132 111 138 110 138 Z"
+                fill="#e496a6"
+                stroke="#f8eef0"
+                stroke-width="1.2"
+              />
+            </g>
+
+            <!-- Normal awake eyes -->
+            <g class="cat-eyes-normal">
+              <circle cx="94" cy="95" r="4.6" fill="#f8eef0" />
+              <circle cx="126" cy="95" r="4.6" fill="#f8eef0" />
+              <circle cx="95.6" cy="93.4" r="1.5" fill="#000000" />
+              <circle cx="127.6" cy="93.4" r="1.5" fill="#000000" />
+            </g>
+
+            <!-- Happy squinting eyes -->
+            <g class="cat-eyes-happy" stroke="#f8eef0" stroke-width="3" stroke-linecap="round">
+              <path d="M86 97 Q94 88 102 97" />
+              <path d="M118 97 Q126 88 134 97" />
+            </g>
+
+            <!-- Sleepy closed eyes -->
+            <g class="cat-eyes-sleep" stroke="rgba(244, 213, 220, 0.8)" stroke-width="2.6" stroke-linecap="round">
+              <path d="M87 95 Q94 102 101 95" />
+              <path d="M119 95 Q126 102 133 95" />
+            </g>
+
+            <!-- Hungry pleading eyes -->
+            <g class="cat-eyes-hungry">
+              <circle cx="94" cy="96" r="5.6" fill="#f8eef0" />
+              <circle cx="126" cy="96" r="5.6" fill="#f8eef0" />
+              <circle cx="95.5" cy="94" r="2.2" fill="#e496a6" />
+              <circle cx="127.5" cy="94" r="2.2" fill="#e496a6" />
+              <path d="M86 87 L98 89 M134 87 L122 89" stroke="#e496a6" stroke-width="2" stroke-linecap="round" />
+            </g>
+
+            <!-- Playful bite eyes -->
+            <g class="cat-eyes-playful" stroke="#f8eef0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M87 91 L97 95 L87 99" />
+              <path d="M133 91 L123 95 L133 99" />
+            </g>
+
+            <!-- Glasses accessory -->
+            <g class="cat-acc" id="acc-glasses" stroke="#f4d5dc" stroke-width="2.2">
+              <circle cx="94" cy="95" r="11" fill="rgba(228, 150, 166, 0.1)" />
+              <circle cx="126" cy="95" r="11" fill="rgba(228, 150, 166, 0.1)" />
+              <line x1="105" y1="95" x2="115" y2="95" />
+              <line x1="75" y1="92" x2="83" y2="94" />
+              <line x1="145" y1="92" x2="137" y2="94" />
+            </g>
+
+            <!-- Rosy cheeks -->
+            <g class="cat-blush" fill="rgba(228, 150, 166, 0.45)">
+              <ellipse cx="81" cy="104" rx="7" ry="3.8" />
+              <ellipse cx="139" cy="104" rx="7" ry="3.8" />
+            </g>
+
+            <!-- Nose and gentle cat smile -->
+            <path d="M107 103 L113 103 L110 106.5 Z" fill="#e496a6" />
+            <path
+              d="M103 109 Q106.5 113 110 109 Q113.5 113 117 109"
+              stroke="rgba(248, 238, 240, 0.78)"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <ellipse class="cat-mouth-open" cx="110" cy="112.5" rx="4.2" ry="3.4" fill="#d9758a" />
+
+            <!-- Whiskers -->
+            <g stroke="rgba(228, 150, 166, 0.5)" stroke-width="1.7" stroke-linecap="round">
+              <line x1="56" y1="99" x2="73" y2="101" />
+              <line x1="55" y1="108" x2="73" y2="107" />
+              <line x1="164" y1="99" x2="147" y2="101" />
+              <line x1="165" y1="108" x2="147" y2="107" />
+            </g>
+
+            <!-- Paws resting -->
+            <g stroke="#e496a6" stroke-width="2.6" stroke-linecap="round">
+              <path d="M88 160 C88 151, 99 151, 99 160" fill="#0e0609" />
+              <path d="M121 160 C121 151, 132 151, 132 160" fill="#0e0609" />
+            </g>
+
+            <!-- Playful raised paws for belly bite -->
+            <g class="cat-paws-up" stroke="#f4d5dc" stroke-width="2.6" stroke-linecap="round">
+              <path d="M83 128 C78 120, 88 114, 93 124" fill="#180a0f" />
+              <path d="M137 128 C142 120, 132 114, 127 124" fill="#180a0f" />
+            </g>
+
+            <!-- Interactive zones -->
+            <ellipse id="cat-head-zone" cx="110" cy="86" rx="46" ry="34" fill="transparent" />
+            <ellipse id="cat-belly-zone" cx="110" cy="138" rx="40" ry="26" fill="transparent" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="pet-hint" id="pet-hint">погладь голівку або обережно лоскочи животик</div>
+    </section>
+
+    <section class="bottom-section">
+      <div class="stats-card">
+        <div class="stats-grid">
+          <div class="stat-col">
+            <div class="stat-label-row">
+              <span>ситість</span>
+              <span class="stat-val" id="val-hunger">80%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="bar-hunger" style="width: 80%"></div></div>
+          </div>
+
+          <div class="stat-col">
+            <div class="stat-label-row">
+              <span>щастя</span>
+              <span class="stat-val" id="val-happy">85%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="bar-happy" style="width: 85%"></div></div>
+          </div>
+
+          <div class="stat-col">
+            <div class="stat-label-row">
+              <span>енергія</span>
+              <span class="stat-val" id="val-energy">80%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="bar-energy" style="width: 80%"></div></div>
+          </div>
+        </div>
+
+        <div class="xp-row">
+          <span id="xp-label">любов · 0 / 100</span>
+          <div class="xp-track"><div class="xp-fill" id="bar-xp" style="width: 0%"></div></div>
+        </div>
+      </div>
+
+      <nav class="dock" aria-label="Дії з Зіфіркою">
+        <button class="dock-btn" id="btn-food" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 12c-2.5 3.2-6 4.5-9.5 3.5L4 17l1.5-5L4 7l4.5 1.5C12 7.5 15.5 8.8 18 12z" />
+            <circle cx="14.2" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
+          </svg>
+          <span>поїсти</span>
+        </button>
+
+        <button class="dock-btn" id="btn-play" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" />
+          </svg>
+          <span>грати</span>
+        </button>
+
+        <button class="dock-btn" id="btn-wardrobe" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 7c-2.5-3.2-7-1.6-6.5 2 .4 2.5 3.5 2.5 6.5 0 3 2.5 6.1 2.5 6.5 0 .5-3.6-4-5.2-6.5-2z" />
+            <path d="M10 10l-3 7M14 10l3 7" />
+          </svg>
+          <span>шафа</span>
+        </button>
+
+        <button class="dock-btn" id="btn-badges" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20s-7-4.5-8.8-8.6C2 8.4 3.8 5.5 7 5.5c1.9 0 3.4 1 5 2.6 1.6-1.6 3.1-2.6 5-2.6 3.2 0 5 2.9 3.8 5.9C19 15.5 12 20 12 20z" />
+          </svg>
+          <span>нагороди</span>
+        </button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- Mini-game layer -->
+  <div id="game-layer" aria-hidden="true">
+    <div class="game-hud">
+      <span>вогники: <strong id="game-score">0</strong></span>
+      <span>час: <strong id="game-time">20</strong>с</span>
+      <button class="game-stop-btn" id="game-stop" type="button">вийти</button>
+    </div>
+  </div>
+
+  <!-- Drawers -->
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+  <div class="sheet" id="sheet-food" aria-hidden="true">
+    <div class="sheet-head">
+      <div class="sheet-title">меню зіфірки</div>
+      <button class="sheet-close" data-close type="button" aria-label="Закрити">×</button>
+    </div>
+    <div class="food-list" id="food-list"></div>
+  </div>
+
+  <div class="sheet" id="sheet-wardrobe" aria-hidden="true">
+    <div class="sheet-head">
+      <div class="sheet-title">шафа аксесуарів</div>
+      <button class="sheet-close" data-close type="button" aria-label="Закрити">×</button>
+    </div>
+    <div class="wardrobe-grid" id="wardrobe-grid"></div>
+  </div>
+
+  <div class="sheet" id="sheet-badges" aria-hidden="true">
+    <div class="sheet-head">
+      <div class="sheet-title">щоденник зіфірки</div>
+      <button class="sheet-close" data-close type="button" aria-label="Закрити">×</button>
+    </div>
+    <div class="summary-stats" id="summary-stats"></div>
+    <div class="badge-list" id="badge-list"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const tg = window.Telegram?.WebApp;
+      try {
+        tg?.ready?.();
+        tg?.expand?.();
+        tg?.setHeaderColor?.('#000000');
+        tg?.setBackgroundColor?.('#000000');
+        tg?.disableVerticalSwipes?.();
+      } catch (_) {}
+
+      const STORAGE_KEY = 'zefirka_pet_v1';
+
+      const RANKS = [
+        'маленьке кошеня',
+        'домашня киця',
+        'муркітлива зірочка',
+        'королева обіймів',
+        'найрідніша зіфірка'
+      ];
+
+      const FOODS = [
+        {
+          id: 'fish',
+          name: 'свіжа рибка',
+          desc: '+28% ситість · +6% щастя',
+          cost: 0,
+          hunger: 28,
+          happy: 6,
+          energy: 2,
+          xp: 10,
+          thought: 'ням-ням, яка смачна рибка 🤍'
+        },
+        {
+          id: 'milk',
+          name: 'тепле молочко',
+          desc: '+14% ситість · +22% енергія',
+          cost: 0,
+          hunger: 14,
+          happy: 8,
+          energy: 22,
+          xp: 10,
+          thought: 'молочко тепле і затишне...'
+        },
+        {
+          id: 'zefir',
+          name: 'рожева зефірка',
+          desc: '+30% ситість · +40% щастя · 1 раз/день безкоштовно',
+          cost: 8,
+          hunger: 30,
+          happy: 40,
+          energy: 10,
+          xp: 24,
+          thought: 'улюблена зефірка! мур-мур 🤍'
+        }
+      ];
+
+      const ACCESSORIES = [
+        { id: 'bow', name: 'рожевий бантик', desc: 'на праве вушко', cost: 15 },
+        { id: 'heart_collar', name: 'кулон-сердечко', desc: 'на шийку', cost: 25 },
+        { id: 'glasses', name: 'стильні окуляри', desc: 'розумна киця', cost: 40 },
+        { id: 'scarf', name: 'теплий шарфик', desc: 'для затишку', cost: 55 },
+        { id: 'star_halo', name: 'зірочка над вушками', desc: 'магічний блиск', cost: 75 },
+        { id: 'crown', name: 'корона принцеси', desc: 'королева сердець', cost: 100 }
+      ];
+
+      const BADGES = [
+        { id: 'first_zefir', title: 'перша зефірка', desc: 'пригостити улюбленим десертом', check: (s) => s.zefirsFed >= 1 },
+        { id: 'pets_25', title: 'ніжні ручки', desc: 'погладити 25 разів', check: (s) => s.pets >= 25 },
+        { id: 'pets_100', title: 'королева погладжувань', desc: 'погладити 100 разів', check: (s) => s.pets >= 100 },
+        { id: 'hunter', title: 'мисливиця за вогниками', desc: 'зловити 12+ вогників за гру', check: (s) => s.bestGame >= 12 },
+        { id: 'fashion', title: 'модниця', desc: 'відкрити 3 аксесуари', check: (s) => s.owned.length >= 3 },
+        { id: 'bite', title: 'обережно, кусь!', desc: 'полоскотати животик до куся', check: (s) => s.bites >= 1 },
+        { id: 'streak_3', title: 'вірна господиня', desc: 'заходити 3 дні поспіль', check: (s) => s.streak >= 3 },
+        { id: 'max_rank', title: 'найрідніша зіфірка', desc: 'досягти 5 рівня дружби', check: (s) => s.level >= 5 }
+      ];
+
+      const IDLE_THOUGHTS = [
+        'погладь мене, поля',
+        'хочу зефірку...',
+        'ти найгарніша, любіма',
+        'мур 🤍',
+        'пограймо з вогником?',
+        'я сьогодні така мила, як і ти',
+        'обійми мене, кіцюня',
+        'поруч із тобою тепло'
+      ];
+
+      const PET_THOUGHTS = [
+        'мур-мур... ще за вушком',
+        'яка ти ніжна, поля 🤍',
+        'так приємно, кіцюня',
+        'люблю, коли ти мене гладиш',
+        'мур... ти моя любіма'
+      ];
+
+      const fxCanvas = document.getElementById('fx-canvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const petRankEl = document.getElementById('pet-rank');
+      const fishCountEl = document.getElementById('fish-count');
+      const streakCountEl = document.getElementById('streak-count');
+      const lampBtn = document.getElementById('lamp-btn');
+      const thoughtBubble = document.getElementById('thought-bubble');
+      const catStage = document.getElementById('cat-stage');
+      const zefirkaSvg = document.getElementById('zefirka-svg');
+      const headZone = document.getElementById('cat-head-zone');
+      const bellyZone = document.getElementById('cat-belly-zone');
+      const petHint = document.getElementById('pet-hint');
+
+      const valHunger = document.getElementById('val-hunger');
+      const valHappy = document.getElementById('val-happy');
+      const valEnergy = document.getElementById('val-energy');
+      const barHunger = document.getElementById('bar-hunger');
+      const barHappy = document.getElementById('bar-happy');
+      const barEnergy = document.getElementById('bar-energy');
+      const xpLabel = document.getElementById('xp-label');
+      const barXp = document.getElementById('bar-xp');
+
+      const gameLayer = document.getElementById('game-layer');
+      const gameScoreEl = document.getElementById('game-score');
+      const gameTimeEl = document.getElementById('game-time');
+      const gameStopBtn = document.getElementById('game-stop');
+
+      const sheetBackdrop = document.getElementById('sheet-backdrop');
+      const sheets = {
+        food: document.getElementById('sheet-food'),
+        wardrobe: document.getElementById('sheet-wardrobe'),
+        badges: document.getElementById('sheet-badges')
+      };
+
+      const VIBRATE_MS = { soft: 10, light: 15, medium: 22, heavy: 32, rigid: 20 };
+
+      function hapticImpact(style) {
+        try {
+          if (tg?.HapticFeedback?.impactOccurred) {
+            tg.HapticFeedback.impactOccurred(style);
+            return;
+          }
+        } catch (_) {}
+        try {
+          navigator.vibrate?.(VIBRATE_MS[style] || 14);
+        } catch (_) {}
+      }
+
+      function hapticNotify(type) {
+        try {
+          if (tg?.HapticFeedback?.notificationOccurred) {
+            tg.HapticFeedback.notificationOccurred(type);
+            return;
+          }
+        } catch (_) {}
+        try {
+          navigator.vibrate?.([18, 50, 26]);
+        } catch (_) {}
+      }
+
+      function hapticPurr() {
+        ['soft', 'light', 'soft', 'light'].forEach((s, idx) => {
+          setTimeout(() => hapticImpact(s), idx * 85);
+        });
+      }
+
+      function clamp(v, min, max) {
+        return v < min ? min : v > max ? max : v;
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function defaultState() {
+        const now = Date.now();
+        return {
+          hunger: 82,
+          happy: 86,
+          energy: 84,
+          xp: 12,
+          level: 1,
+          fish: 15,
+          streak: 1,
+          lastVisitDay: todayKey(),
+          lastFreeZefirDay: '',
+          isSleeping: false,
+          owned: [],
+          equipped: [],
+          pets: 0,
+          zefirsFed: 0,
+          gamesPlayed: 0,
+          bestGame: 0,
+          bites: 0,
+          lastUpdated: now
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return { ...defaultState(), ...parsed };
+        } catch (_) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let tempMoodTimer = null;
+      let thoughtTimer = null;
+      let bellyHits = 0;
+      let bellyResetTimer = null;
+      let rubAccum = 0;
+      let lastRubX = 0;
+      let lastRubY = 0;
+      let isRubbing = false;
+      let openSheetName = null;
+
+      function saveState() {
+        state.lastUpdated = Date.now();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function updateDailyStreak() {
+        const today = todayKey();
+        if (state.lastVisitDay === today) return false;
+        const prev = new Date(state.lastVisitDay + 'T00:00:00');
+        const cur = new Date(today + 'T00:00:00');
+        const diffDays = Math.round((cur - prev) / 86400000);
+        if (diffDays === 1) {
+          state.streak += 1;
+        } else if (diffDays > 1) {
+          state.streak = 1;
+        }
+        state.lastVisitDay = today;
+        return diffDays >= 2;
+      }
+
+      function applyTimeDecay() {
+        const now = Date.now();
+        const hours = Math.max(0, (now - (state.lastUpdated || now)) / 3600000);
+        if (hours < 0.002) return;
+
+        if (state.isSleeping) {
+          state.energy = clamp(state.energy + hours * 36, 0, 100);
+          state.hunger = clamp(state.hunger - hours * 2.2, 8, 100);
+          state.happy = clamp(state.happy - hours * 1.2, 15, 100);
+        } else {
+          state.hunger = clamp(state.hunger - hours * 4.0, 8, 100);
+          state.happy = clamp(state.happy - hours * 3.0, 15, 100);
+          state.energy = clamp(state.energy - hours * 3.2, 10, 100);
+        }
+        state.lastUpdated = now;
+      }
+
+      function xpForNextLevel(level) {
+        return 80 + (level - 1) * 65;
+      }
+
+      function addXp(amount) {
+        state.xp += amount;
+        let leveled = false;
+        while (state.level < RANKS.length && state.xp >= xpForNextLevel(state.level)) {
+          state.xp -= xpForNextLevel(state.level);
+          state.level += 1;
+          state.fish += 15;
+          leveled = true;
+        }
+        if (leveled) {
+          hapticNotify('success');
+          showThought(`новий рівень! тепер я ${RANKS[state.level - 1]} (+15 🐟)`, 4500);
+          const r = catStage.getBoundingClientRect();
+          spawnSparks(r.left + r.width * 0.5, r.top + r.height * 0.4, 22);
+        }
+      }
+
+      function showThought(text, duration = 3600) {
+        if (thoughtTimer !== null) clearTimeout(thoughtTimer);
+        thoughtBubble.textContent = text;
+        thoughtBubble.classList.add('is-visible');
+        thoughtTimer = setTimeout(() => {
+          thoughtBubble.classList.remove('is-visible');
+          thoughtTimer = null;
+        }, duration);
+      }
+
+      function spawnFloatText(x, y, text) {
+        const el = document.createElement('span');
+        el.className = 'float-pop';
+        el.textContent = text;
+        const jitterX = (Math.random() - 0.5) * 30;
+        el.style.left = `${clamp(x + jitterX, 52, window.innerWidth - 52)}px`;
+        el.style.top = `${clamp(y, 58, window.innerHeight - 84)}px`;
+        el.addEventListener('animationend', () => el.remove(), { once: true });
+        document.body.appendChild(el);
+      }
+
+      function setTemporaryMood(mood, animClass, ms = 1650) {
+        if (tempMoodTimer !== null) clearTimeout(tempMoodTimer);
+        catStage.dataset.mood = mood;
+        catStage.classList.remove('is-happy', 'is-bite', 'is-eating');
+        void catStage.offsetWidth;
+        if (animClass) catStage.classList.add(animClass);
+
+        tempMoodTimer = setTimeout(() => {
+          catStage.classList.remove('is-happy', 'is-bite', 'is-eating');
+          tempMoodTimer = null;
+          syncCatBaseMood();
+        }, ms);
+      }
+
+      function syncCatBaseMood() {
+        if (tempMoodTimer !== null) return;
+        if (state.isSleeping) {
+          catStage.dataset.mood = 'sleep';
+        } else if (state.hunger < 32) {
+          catStage.dataset.mood = 'hungry';
+        } else if (state.energy < 24) {
+          catStage.dataset.mood = 'sleep';
+        } else {
+          catStage.dataset.mood = 'normal';
+        }
+      }
+
+      function renderUI() {
+        const h = Math.round(state.hunger);
+        const ha = Math.round(state.happy);
+        const en = Math.round(state.energy);
+
+        valHunger.textContent = `${h}%`;
+        valHappy.textContent = `${ha}%`;
+        valEnergy.textContent = `${en}%`;
+
+        barHunger.style.width = `${h}%`;
+        barHappy.style.width = `${ha}%`;
+        barEnergy.style.width = `${en}%`;
+
+        barHunger.classList.toggle('is-low', h < 32);
+        barHappy.classList.toggle('is-low', ha < 32);
+        barEnergy.classList.toggle('is-low', en < 28);
+
+        const rankName = RANKS[clamp(state.level - 1, 0, RANKS.length - 1)];
+        petRankEl.textContent = `рівень ${state.level} · ${rankName}`;
+        fishCountEl.textContent = String(state.fish);
+        streakCountEl.textContent = String(state.streak);
+
+        const needXp = xpForNextLevel(state.level);
+        if (state.level >= RANKS.length) {
+          xpLabel.textContent = 'любов · максимум 🤍';
+          barXp.style.width = '100%';
+        } else {
+          xpLabel.textContent = `любов · ${state.xp} / ${needXp}`;
+          barXp.style.width = `${clamp((state.xp / needXp) * 100, 0, 100)}%`;
+        }
+
+        document.body.classList.toggle('is-sleeping', state.isSleeping);
+        petHint.textContent = state.isSleeping
+          ? 'зіфірка спить і набирається сил · натисни на місяць, щоб розбудити'
+          : 'погладь голівку або обережно лоскочи животик';
+
+        for (const acc of ACCESSORIES) {
+          const el = document.getElementById(`acc-${acc.id}`);
+          if (el) el.classList.toggle('is-on', state.equipped.includes(acc.id));
+        }
+
+        syncCatBaseMood();
+      }
+
+      // Petting interactions
+      function handlePetHead(clientX, clientY) {
+        if (state.isSleeping) {
+          state.isSleeping = false;
+          hapticImpact('light');
+          showThought('мур... уже прокидаюсь, поля 🤍');
+          renderUI();
+          saveState();
+          return;
+        }
+
+        state.pets += 1;
+        state.happy = clamp(state.happy + 7, 0, 100);
+        if (state.pets % 4 === 0) state.fish += 1;
+        addXp(4);
+        hapticPurr();
+        setTemporaryMood('happy', 'is-happy', 1500);
+        spawnSparks(clientX, clientY, 10);
+        spawnFloatText(clientX, clientY - 12, 'мур 🤍');
+        showThought(PET_THOUGHTS[Math.floor(Math.random() * PET_THOUGHTS.length)], 3200);
+        renderUI();
+        saveState();
+      }
+
+      function handleBellyTap(clientX, clientY) {
+        if (state.isSleeping) {
+          hapticImpact('soft');
+          showThought('шшш... я сплю 🌙', 2200);
+          return;
+        }
+        bellyHits += 1;
+        if (bellyResetTimer !== null) clearTimeout(bellyResetTimer);
+        bellyResetTimer = setTimeout(() => {
+          bellyHits = 0;
+        }, 3200);
+
+        if (bellyHits >= 3) {
+          bellyHits = 0;
+          state.bites += 1;
+          state.happy = clamp(state.happy + 5, 0, 100);
+          addXp(5);
+          hapticImpact('rigid');
+          setTemporaryMood('bite', 'is-bite', 1450);
+          spawnSparks(clientX, clientY, 12);
+          spawnFloatText(clientX, clientY - 12, 'кусь! 🐾');
+          showThought('кусь! животик не лоскотати 🐾', 3000);
+        } else {
+          state.pets += 1;
+          state.happy = clamp(state.happy + 5, 0, 100);
+          addXp(3);
+          hapticImpact('light');
+          setTemporaryMood('happy', 'is-happy', 1200);
+          spawnSparks(clientX, clientY, 7);
+          spawnFloatText(clientX, clientY - 10, 'хихи 🤍');
+          showThought('ой, лоскотно...', 2400);
+        }
+        renderUI();
+        saveState();
+      }
+
+      headZone.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handlePetHead(e.clientX, e.clientY);
+      });
+
+      bellyZone.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleBellyTap(e.clientX, e.clientY);
+      });
+
+      // Continuous finger rubbing across Зіфірка
+      catStage.addEventListener('pointerdown', (e) => {
+        isRubbing = true;
+        rubAccum = 0;
+        lastRubX = e.clientX;
+        lastRubY = e.clientY;
+      });
+
+      catStage.addEventListener('pointermove', (e) => {
+        if (!isRubbing || state.isSleeping) return;
+        const d = Math.hypot(e.clientX - lastRubX, e.clientY - lastRubY);
+        lastRubX = e.clientX;
+        lastRubY = e.clientY;
+        rubAccum += d;
+        if (rubAccum > 62) {
+          rubAccum = 0;
+          handlePetHead(e.clientX, e.clientY);
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        isRubbing = false;
+      });
+
+      // Nightlight / sleep toggle
+      lampBtn.addEventListener('click', () => {
+        hapticImpact('medium');
+        state.isSleeping = !state.isSleeping;
+        if (state.isSleeping) {
+          showThought('добраніч, поля... посплю трохи 🌙', 3400);
+        } else {
+          showThought('я виспалась! мур ✨', 3200);
+        }
+        renderUI();
+        saveState();
+      });
+
+      // Drawers management
+      function closeSheets() {
+        openSheetName = null;
+        sheetBackdrop.classList.remove('is-open');
+        Object.values(sheets).forEach((s) => {
+          s.classList.remove('is-open');
+          s.setAttribute('aria-hidden', 'true');
+        });
+      }
+
+      function openSheet(name) {
+        closeSheets();
+        openSheetName = name;
+        if (name === 'food') renderFoodSheet();
+        if (name === 'wardrobe') renderWardrobeSheet();
+        if (name === 'badges') renderBadgesSheet();
+        sheetBackdrop.classList.add('is-open');
+        sheets[name].classList.add('is-open');
+        sheets[name].setAttribute('aria-hidden', 'false');
+      }
+
+      sheetBackdrop.addEventListener('click', closeSheets);
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', closeSheets);
+      });
+
+      // Food menu
+      function renderFoodSheet() {
+        const list = document.getElementById('food-list');
+        list.innerHTML = '';
+        const freeZefirAvailable = state.lastFreeZefirDay !== todayKey();
+
+        for (const food of FOODS) {
+          const isFreeZefir = food.id === 'zefir' && freeZefirAvailable;
+          const actualCost = isFreeZefir ? 0 : food.cost;
+          const canAfford = state.fish >= actualCost;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'item-card' + (canAfford ? '' : ' is-locked');
+          btn.innerHTML = `
+            <div class="item-info">
+              <div class="item-name">${food.name}</div>
+              <div class="item-desc">${food.desc}</div>
+            </div>
+            <div class="item-tag">${actualCost === 0 ? 'безкоштовно' : actualCost + ' 🐟'}</div>
+          `;
+          btn.addEventListener('click', () => {
+            if (!canAfford) {
+              hapticNotify('error');
+              showThought('пограймо у вогники, щоб назбирати рибок 🐟', 3000);
+              return;
+            }
+            if (state.hunger >= 98 && food.id === 'fish') {
+              hapticImpact('light');
+              closeSheets();
+              showThought('животик уже повний, кошеня 🤍', 2800);
+              return;
+            }
+            state.isSleeping = false;
+            state.fish -= actualCost;
+            if (isFreeZefir) state.lastFreeZefirDay = todayKey();
+            if (food.id === 'zefir') state.zefirsFed += 1;
+
+            state.hunger = clamp(state.hunger + food.hunger, 0, 100);
+            state.happy = clamp(state.happy + food.happy, 0, 100);
+            state.energy = clamp(state.energy + food.energy, 0, 100);
+            addXp(food.xp);
+
+            hapticImpact('medium');
+            closeSheets();
+            setTemporaryMood('happy', 'is-eating', 1650);
+            const r = catStage.getBoundingClientRect();
+            spawnSparks(r.left + r.width * 0.5, r.top + r.height * 0.45, food.id === 'zefir' ? 18 : 10);
+            spawnFloatText(r.left + r.width * 0.5, r.top + 36, food.id === 'zefir' ? 'зефірка! 🤍' : 'ням 🤍');
+            showThought(food.thought, 3500);
+            renderUI();
+            saveState();
+          });
+          list.appendChild(btn);
+        }
+      }
+
+      // Wardrobe sheet
+      function renderWardrobeSheet() {
+        const grid = document.getElementById('wardrobe-grid');
+        grid.innerHTML = '';
+
+        for (const acc of ACCESSORIES) {
+          const owned = state.owned.includes(acc.id);
+          const equipped = state.equipped.includes(acc.id);
+          const canBuy = state.fish >= acc.cost;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'item-card wardrobe-card' +
+            (equipped ? ' is-equipped' : '') +
+            (!owned && !canBuy ? ' is-locked' : '');
+          btn.innerHTML = `
+            <div class="item-info">
+              <div class="item-name">${acc.name}</div>
+              <div class="item-desc">${acc.desc}</div>
+            </div>
+            <div class="item-tag">${
+              equipped ? 'одягнено ✦' : owned ? 'одягнути' : acc.cost + ' 🐟'
+            }</div>
+          `;
+
+          btn.addEventListener('click', () => {
+            if (!owned) {
+              if (!canBuy) {
+                hapticNotify('error');
+                showThought(`треба ${acc.cost} рибок - пограймо у вогники ✨`, 3000);
+                return;
+              }
+              state.fish -= acc.cost;
+              state.owned.push(acc.id);
+              state.equipped.push(acc.id);
+              addXp(16);
+              hapticNotify('success');
+              showThought(`яка я гарна в цьому! ${acc.name} 🤍`, 3400);
+            } else if (equipped) {
+              state.equipped = state.equipped.filter((id) => id !== acc.id);
+              hapticImpact('light');
+            } else {
+              state.equipped.push(acc.id);
+              hapticImpact('medium');
+              showThought('мені дуже пасує 🤍', 2600);
+            }
+            renderUI();
+            renderWardrobeSheet();
+            saveState();
+          });
+
+          grid.appendChild(btn);
+        }
+      }
+
+      // Badges & journal sheet
+      function renderBadgesSheet() {
+        const summary = document.getElementById('summary-stats');
+        summary.innerHTML = `
+          <div class="summary-box">
+            <div class="summary-num">${state.pets}</div>
+            <div class="summary-lbl">погладжувань</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-num">${state.bestGame}</div>
+            <div class="summary-lbl">рекорд гри</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-num">${state.owned.length}/${ACCESSORIES.length}</div>
+            <div class="summary-lbl">аксесуарів</div>
+          </div>
+        `;
+
+        const list = document.getElementById('badge-list');
+        list.innerHTML = '';
+        for (const b of BADGES) {
+          const done = b.check(state);
+          const row = document.createElement('div');
+          row.className = 'badge-row' + (done ? ' is-done' : '');
+          row.innerHTML = `
+            <div class="item-info">
+              <div class="item-name">${b.title}</div>
+              <div class="item-desc">${b.desc}</div>
+            </div>
+            <div class="badge-mark">${done ? '✦' : '·'}</div>
+          `;
+          list.appendChild(row);
+        }
+      }
+
+      // 20-second mini-game: Catch the rose light orb
+      let gameActive = false;
+      let gameScore = 0;
+      let gameSeconds = 20;
+      let gameTickTimer = null;
+      let orbSpawnTimer = null;
+      let activeOrb = null;
+
+      function clearOrb() {
+        if (activeOrb && activeOrb.isConnected) activeOrb.remove();
+        activeOrb = null;
+      }
+
+      function spawnGameOrb() {
+        clearOrb();
+        if (!gameActive) return;
+
+        const orb = document.createElement('button');
+        orb.type = 'button';
+        orb.className = 'game-orb';
+        orb.setAttribute('aria-label', 'Зловити вогник');
+        orb.innerHTML = '<span class="game-orb-core"></span>';
+
+        const padX = 46;
+        const topMin = 122;
+        const bottomMax = window.innerHeight - 160;
+        const x = padX + Math.random() * Math.max(40, window.innerWidth - padX * 2);
+        const y = topMin + Math.random() * Math.max(80, bottomMax - topMin);
+        orb.style.left = `${x}px`;
+        orb.style.top = `${y}px`;
+
+        // Gently lean Зіфірка toward the orb
+        const leanX = clamp((x - window.innerWidth * 0.5) * 0.06, -16, 16);
+        zefirkaSvg.style.transform = `translateX(${leanX}px)`;
+
+        orb.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (!gameActive) return;
+          gameScore += 1;
+          gameScoreEl.textContent = String(gameScore);
+          hapticImpact('light');
+          spawnSparks(x, y, 10);
+          spawnFloatText(x, y - 10, '+3 🐟');
+          if (orbSpawnTimer !== null) clearTimeout(orbSpawnTimer);
+          spawnGameOrb();
+        });
+
+        gameLayer.appendChild(orb);
+        activeOrb = orb;
+
+        orbSpawnTimer = setTimeout(() => {
+          if (gameActive) spawnGameOrb();
+        }, 1450);
+      }
+
+      function stopGame(giveReward) {
+        if (!gameActive) return;
+        gameActive = false;
+        if (gameTickTimer !== null) clearInterval(gameTickTimer);
+        if (orbSpawnTimer !== null) clearTimeout(orbSpawnTimer);
+        gameTickTimer = null;
+        orbSpawnTimer = null;
+        clearOrb();
+        zefirkaSvg.style.transform = '';
+        document.body.classList.remove('is-playing');
+        gameLayer.classList.remove('is-active');
+        gameLayer.setAttribute('aria-hidden', 'true');
+
+        if (giveReward && gameScore > 0) {
+          const earnedFish = gameScore * 3;
+          state.fish += earnedFish;
+          state.gamesPlayed += 1;
+          if (gameScore > state.bestGame) state.bestGame = gameScore;
+          state.happy = clamp(state.happy + 22, 0, 100);
+          state.energy = clamp(state.energy - 12, 5, 100);
+          state.hunger = clamp(state.hunger - 8, 5, 100);
+          addXp(18);
+          hapticNotify('success');
+          setTemporaryMood('happy', 'is-happy', 1800);
+          showThought(`ура! зловили ${gameScore} вогників (+${earnedFish} 🐟)`, 4200);
+        } else {
+          showThought('класно побігали 🐾', 2600);
+        }
+        renderUI();
+        saveState();
+      }
+
+      function startGame() {
+        if (state.isSleeping) {
+          hapticImpact('light');
+          showThought('зіфірка спить - спочатку вимкни нічник 🌙', 3000);
+          return;
+        }
+        if (state.energy < 16) {
+          hapticImpact('light');
+          showThought('я трохи втомилась... дай попити молочка або поспати 🌙', 3400);
+          return;
+        }
+
+        closeSheets();
+        gameActive = true;
+        gameScore = 0;
+        gameSeconds = 20;
+        gameScoreEl.textContent = '0';
+        gameTimeEl.textContent = '20';
+        document.body.classList.add('is-playing');
+        gameLayer.classList.add('is-active');
+        gameLayer.setAttribute('aria-hidden', 'false');
+        hapticImpact('medium');
+        spawnGameOrb();
+
+        gameTickTimer = setInterval(() => {
+          gameSeconds -= 1;
+          gameTimeEl.textContent = String(Math.max(0, gameSeconds));
+          if (gameSeconds <= 0) {
+            stopGame(true);
+          }
+        }, 1000);
+      }
+
+      gameStopBtn.addEventListener('click', () => stopGame(true));
+
+      document.getElementById('btn-food').addEventListener('click', () => {
+        hapticImpact('light');
+        openSheet('food');
+      });
+      document.getElementById('btn-play').addEventListener('click', startGame);
+      document.getElementById('btn-wardrobe').addEventListener('click', () => {
+        hapticImpact('light');
+        openSheet('wardrobe');
+      });
+      document.getElementById('btn-badges').addEventListener('click', () => {
+        hapticImpact('light');
+        openSheet('badges');
+      });
+
+      // Ambient Canvas 2D: subtle day/night stars + luminous tap/pet sparks
+      const SPARK_COLORS = ['#f8eef0', '#f4d5dc', '#ecbac4', '#e496a6'];
+      const sparks = [];
+      let stars = [];
+      let fxW = 0;
+      let fxH = 0;
+      let fxDpr = 1;
+      let lastFxNow = 0;
+
+      function isNightTime() {
+        const h = new Date().getHours();
+        return h >= 20 || h < 6;
+      }
+
+      function resizeFx() {
+        fxW = window.innerWidth;
+        fxH = window.innerHeight;
+        fxDpr = Math.min(window.devicePixelRatio || 1, 3);
+        fxCanvas.width = Math.max(1, Math.round(fxW * fxDpr));
+        fxCanvas.height = Math.max(1, Math.round(fxH * fxDpr));
+
+        const count = isNightTime() ? 34 : 18;
+        stars = [];
+        for (let i = 0; i < count; i += 1) {
+          stars.push({
+            x: Math.random() * fxW,
+            y: Math.random() * fxH * 0.72,
+            r: 0.6 + Math.random() * 0.9,
+            base: isNightTime() ? 0.14 + Math.random() * 0.28 : 0.07 + Math.random() * 0.14,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.4 + Math.random() * 0.6,
+            color: Math.random() > 0.65 ? '#e496a6' : '#f8eef0'
+          });
+        }
+      }
+
+      function drawFourPointStar(ctx, x, y, radius, rot) {
+        const inner = radius * 0.24;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        for (let i = 0; i < 8; i += 1) {
+          const r = i % 2 === 0 ? radius : inner;
+          const a = (i * Math.PI) / 4;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function spawnSparks(x, y, count = 12) {
+        const now = performance.now();
+        for (let i = 0; i < count; i += 1) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 28 + Math.random() * 54;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 18,
+            size: i % 3 === 0 ? 3.2 + Math.random() * 2.2 : 1.7 + Math.random() * 1.8,
+            isStar: i % 3 === 0,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 2.2,
+            color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
+            born: now,
+            life: 820 + Math.random() * 440
+          });
+        }
+      }
+
+      function tickFx(now) {
+        const dt = lastFxNow ? Math.min((now - lastFxNow) * 0.001, 0.05) : 0.016;
+        lastFxNow = now;
+        const t = now * 0.001;
+
+        fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+        fxCtx.clearRect(0, 0, fxW, fxH);
+
+        for (let i = 0; i < stars.length; i += 1) {
+          const s = stars[i];
+          const tw = 0.6 + 0.4 * Math.sin(t * s.speed + s.phase);
+          fxCtx.globalAlpha = s.base * tw;
+          fxCtx.fillStyle = s.color;
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+
+        if (sparks.length > 0) {
+          const drag = Math.pow(0.18, dt);
+          for (let i = sparks.length - 1; i >= 0; i -= 1) {
+            const p = sparks[i];
+            const age = now - p.born;
+            if (age >= p.life) {
+              sparks.splice(i, 1);
+              continue;
+            }
+            const u = age / p.life;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= drag;
+            p.vy *= drag;
+            p.vy -= 12 * dt;
+            p.rot += p.vRot * dt;
+
+            const alpha = clamp(u / 0.14, 0, 1) * Math.pow(1 - u, 1.3);
+            if (p.isStar) {
+              fxCtx.globalAlpha = alpha * 0.9;
+              fxCtx.fillStyle = p.color;
+              drawFourPointStar(fxCtx, p.x, p.y, Math.max(0.8, p.size * (1 - u * 0.3)), p.rot);
+            } else {
+              const gr = Math.max(0.8, p.size * 2.1 * (1 - u * 0.3));
+              const grad = fxCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, gr);
+              grad.addColorStop(0, '#fff7f9');
+              grad.addColorStop(0.4, p.color);
+              grad.addColorStop(1, 'rgba(228,150,166,0)');
+              fxCtx.globalAlpha = alpha * 0.85;
+              fxCtx.fillStyle = grad;
+              fxCtx.beginPath();
+              fxCtx.arc(p.x, p.y, gr, 0, Math.PI * 2);
+              fxCtx.fill();
+            }
+          }
+        }
+        fxCtx.globalAlpha = 1;
+        requestAnimationFrame(tickFx);
+      }
+
+      // Periodic gentle thoughts & passive time updates
+      setInterval(() => {
+        applyTimeDecay();
+        renderUI();
+        saveState();
+      }, 30000);
+
+      setInterval(() => {
+        if (gameActive || openSheetName || thoughtTimer !== null) return;
+        if (state.isSleeping) {
+          showThought('мрію про зефірки... 🌙', 3200);
+        } else if (state.hunger < 32) {
+          showThought('няв... хочу рибку, поля 🐟', 3400);
+        } else if (state.energy < 28) {
+          showThought('оченята самі закриваються... 🌙', 3400);
+        } else {
+          showThought(IDLE_THOUGHTS[Math.floor(Math.random() * IDLE_THOUGHTS.length)], 3400);
+        }
+      }, 9500);
+
+      window.addEventListener('resize', resizeFx, { passive: true });
+
+      // Init
+      const missedDays = updateDailyStreak();
+      applyTimeDecay();
+      saveState();
+      renderUI();
+      resizeFx();
+      requestAnimationFrame(tickFx);
+
+      setTimeout(() => {
+        if (missedDays) {
+          showThought('я так скучила за тобою, поля 🤍', 4200);
+        } else if (state.isSleeping) {
+          showThought('мур-мур уві сні... 🌙', 3600);
+        } else {
+          showThought('привіт, любіма! погладь мене 🤍', 3800);
+        }
+      }, 500);
+    })();
+  </script>
+</body>
+</html>
