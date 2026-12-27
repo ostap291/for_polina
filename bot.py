@@ -40,30 +40,34 @@ STATE_FILE = Path(os.getenv("BOT_STATE_PATH", "bot_state.json"))
 MESSAGE_TEXT = "щось важливе 🤍"
 BUTTON_TEXT = "відкрити"
 
-INLINE_CARDS: List[Tuple[str, str, str, str]] = [
+INLINE_CARDS: List[Tuple[str, str, str, str, str]] = [
     (
         "card_important",
         "щось важливе 🤍",
-        "Надіслати інтерактивне серце у чат",
+        "надіслати інтерактивне серце у чат",
         "щось важливе 🤍",
+        "icons/heart.png",
     ),
     (
         "card_remind",
         "просто нагадати ✨",
-        "Коротке тепле нагадування з кнопкою",
+        "коротке тепле нагадування з кнопкою",
         "просто хотів нагадати, як сильно тебе люблю ✨",
+        "icons/sparkle.png",
     ),
     (
         "card_mood",
         "для хорошого настрою, кошеня 🌙",
-        "Ніжне повідомлення для Полічки",
+        "ніжне повідомлення для Полічки",
         "для хорошого настрою, кошеня 🌙",
+        "icons/moon.png",
     ),
     (
         "card_special",
         "особливе повідомлення 💌",
-        "Запрошення відкрити секретну сторінку",
+        "запрошення відкрити секретну сторінку",
         "у мене є для тебе дещо особливе, Полічка 💌",
+        "icons/envelope.png",
     ),
 ]
 
@@ -577,6 +581,7 @@ async def cb_mood_item(callback: CallbackQuery, bot: Bot) -> None:
 @router.inline_query()
 async def handle_inline_query(inline_query: InlineQuery) -> None:
     mini_app_link = get_required_env("MINI_APP_LINK")
+    web_app_base = get_required_env("WEB_APP_URL").rstrip("/")
     # Inline-режим не підтримує web_app (Telegram повертає BUTTON_TYPE_INVALID),
     # тому використовуємо url із Direct Link Mini App.
     keyboard = InlineKeyboardMarkup(
@@ -591,35 +596,31 @@ async def handle_inline_query(inline_query: InlineQuery) -> None:
     )
 
     query_text = (inline_query.query or "").strip().lower()
-    results: List[InlineQueryResultArticle] = []
-    for card_id, title, description, message_text in INLINE_CARDS:
-        if query_text and query_text not in title.lower() and query_text not in message_text.lower():
-            continue
-        results.append(
-            InlineQueryResultArticle(
-                id=card_id,
-                title=title,
-                description=description,
-                input_message_content=InputTextMessageContent(
-                    message_text=message_text,
-                ),
-                reply_markup=keyboard,
-            )
-        )
+    matched = [
+        card
+        for card in INLINE_CARDS
+        if not query_text
+        or query_text in card[1].lower()
+        or query_text in card[3].lower()
+    ]
+    if not matched:
+        matched = INLINE_CARDS
 
-    if not results:
-        for card_id, title, description, message_text in INLINE_CARDS:
-            results.append(
-                InlineQueryResultArticle(
-                    id=card_id,
-                    title=title,
-                    description=description,
-                    input_message_content=InputTextMessageContent(
-                        message_text=message_text,
-                    ),
-                    reply_markup=keyboard,
-                )
-            )
+    results: List[InlineQueryResultArticle] = [
+        InlineQueryResultArticle(
+            id=card_id,
+            title=title,
+            description=description,
+            thumbnail_url=f"{web_app_base}/{icon_path}",
+            thumbnail_width=256,
+            thumbnail_height=256,
+            input_message_content=InputTextMessageContent(
+                message_text=message_text,
+            ),
+            reply_markup=keyboard,
+        )
+        for card_id, title, description, message_text, icon_path in matched
+    ]
 
     await inline_query.answer(results, cache_time=5, is_personal=True)
 
