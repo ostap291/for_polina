@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Cpath d='M16 25.5C15.5 25.5 6 19.6 6 12.6C6 9.1 8.7 6.5 11.9 6.5C13.7 6.5 15.2 7.4 16 8.8C16.8 7.4 18.3 6.5 20.1 6.5C23.3 6.5 26 9.1 26 12.6C26 19.6 16.5 25.5 16 25.5Z' fill='%23d9758a'/%3E%3C/svg%3E" />
+  <title>Для Полічки</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #000000;
+      color: #f8eef0;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Screen 1: Terminal intro */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #000000;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(24px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(24px, env(safe-area-inset-left));
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+
+    #intro-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .terminal-wrap {
+      width: 100%;
+      max-width: 500px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .terminal-text-stack {
+      position: relative;
+      font-size: clamp(13px, 3.6vw, 15px);
+      line-height: 1.75;
+      letter-spacing: -0.01em;
+    }
+
+    .terminal-ghost {
+      visibility: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      pointer-events: none;
+    }
+
+    .terminal-live {
+      position: absolute;
+      inset: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-line {
+      min-height: 1.75em;
+    }
+
+    .term-line.is-meta {
+      color: rgba(217, 117, 138, 0.72);
+      font-size: clamp(12px, 3.2vw, 13.5px);
+    }
+
+    .term-line.is-gap {
+      min-height: 1.15em;
+      height: 1.15em;
+    }
+
+    .term-line.is-body {
+      color: rgba(248, 238, 240, 0.92);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.52em;
+      height: 1.05em;
+      margin-left: 3px;
+      vertical-align: -0.14em;
+      background-color: rgba(228, 150, 166, 0.85);
+      animation: blink 1.05s steps(1, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% {
+        opacity: 1;
+      }
+      50%, 100% {
+        opacity: 0;
+      }
+    }
+
+    .terminal-actions {
+      margin-top: 32px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    #open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(11.5px, 3vw, 12.5px);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(248, 238, 240, 0.92);
+      background-color: rgba(248, 238, 240, 0.03);
+      border: 1px solid rgba(248, 238, 240, 0.28);
+      border-radius: 2px;
+      cursor: pointer;
+      outline: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition:
+        opacity 0.65s ease,
+        transform 0.65s ease,
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        color 0.25s ease;
+      pointer-events: none;
+    }
+
+    #open-btn.is-ready {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    #open-btn:hover,
+    #open-btn:focus-visible {
+      border-color: rgba(228, 150, 166, 0.78);
+      background-color: rgba(228, 150, 166, 0.09);
+      color: #f8eef0;
+    }
+
+    #open-btn:active {
+      transform: scale(0.985);
+      background-color: rgba(228, 150, 166, 0.14);
+    }
+
+    .lock-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    /* Screen 2: Heart canvas */
+    #heart-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background-color: #000000;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+
+    #heart-screen.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #heart-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #replay-btn {
+      position: fixed;
+      right: max(18px, calc(env(safe-area-inset-right) + 14px));
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
+      z-index: 15;
+      padding: 8px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: rgba(248, 238, 240, 0.65);
+      background-color: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(248, 238, 240, 0.18);
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition:
+        opacity 0.65s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        background-color 0.25s ease;
+    }
+
+    #replay-btn.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #replay-btn:hover,
+    #replay-btn:focus-visible {
+      color: rgba(248, 238, 240, 0.94);
+      border-color: rgba(228, 150, 166, 0.55);
+      background-color: rgba(228, 150, 166, 0.09);
+    }
+
+    #replay-btn:active {
+      background-color: rgba(228, 150, 166, 0.15);
+    }
+
+    /* Hidden safe-area probe for accurate Canvas insets */
+    #safe-area-probe {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      visibility: hidden;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+    }
+  </style>
+</head>
+<body>
+  <div id="safe-area-probe" aria-hidden="true"></div>
+
+  <section id="intro-screen" aria-label="Вступне повідомлення">
+    <div class="terminal-wrap">
+      <div class="terminal-text-stack">
+        <div class="terminal-ghost" id="terminal-ghost" aria-hidden="true"></div>
+        <div class="terminal-live" id="terminal-live" aria-live="polite"></div>
+      </div>
+
+      <div class="terminal-actions">
+        <button id="open-btn" type="button">
+          <svg
+            class="lock-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span>СЕКРЕТНЕ ПОВІДОМЛЕННЯ</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main id="heart-screen" aria-hidden="true">
+    <canvas id="heart-canvas" aria-label="Я тебе кохаю, Полічка"></canvas>
+    <button id="replay-btn" type="button">Ще раз</button>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Safe Telegram Mini App initialization
+      const tg = window.Telegram?.WebApp;
+      try {
+        tg?.ready?.();
+        tg?.expand?.();
+        tg?.setHeaderColor?.('#000000');
+        tg?.setBackgroundColor?.('#000000');
+        tg?.disableVerticalSwipes?.();
+      } catch (_) {}
+
+      const INTRO_LINES = [
+        { text: '> з\'єднання встановлено', kind: 'meta' },
+        { text: '> адресат: Полічка', kind: 'meta' },
+        { text: '', kind: 'gap' },
+        { text: 'Деякі слова не вміщуються у звичайне повідомлення.', kind: 'body' },
+        { text: 'Я зібрав їх для тебе тут.', kind: 'body' }
+      ];
+
+      // 19 phrases with stable Canvas metrics (no Devanagari or Thai)
+      const PHRASES = [
+        'Я тебе кохаю',
+        'I love you',
+        "Je t'aime",
+        'Ti amo',
+        'Te amo',
+        'Eu te amo',
+        'Ich liebe dich',
+        'Kocham cię',
+        'Miluji tě',
+        'Szeretlek',
+        'Seni seviyorum',
+        'Jag älskar dig',
+        'Ik hou van jou',
+        'Aku cinta kamu',
+        'Anh yêu em',
+        "Σ' αγαπώ",
+        '愛してる',
+        '사랑해',
+        '我爱你'
+      ];
+
+      // Muted warm rose-crimson palette (no acid neon)
+      const PALETTE = [
+        { color: '#c95d74', weight: 22 },
+        { color: '#d9758a', weight: 20 },
+        { color: '#b8445c', weight: 16 },
+        { color: '#a33b52', weight: 12 },
+        { color: '#e496a6', weight: 14 },
+        { color: '#943248', weight: 7 },
+        { color: '#ecbac4', weight: 6 },
+        { color: '#f4d5dc', weight: 3 }
+      ];
+
+      const DEDICATION_LINE_1 = 'Я тебе кохаю,';
+      const DEDICATION_LINE_2 = 'Полічка';
+      const DEDICATION_COLOR = '#f8eef0';
+
+      const MOSAIC_FONT_FAMILY =
+        '"Inter", "Hiragino Sans", "Apple SD Gothic Neo", "PingFang SC", "Microsoft YaHei", "Malgun Gothic", sans-serif';
+      const TITLE_FONT_FAMILY = '"Cormorant Garamond", Georgia, serif';
+
+      const HEART_SAMPLES = 720;
+      const HEART_PULSE_RESERVE = 1.036;
+
+      // Animation timeline (ms)
+      const CONTOUR_START = 120;
+      const CONTOUR_SPREAD = 1250;
+      const CONTOUR_FADE = 640;
+
+      const INTERIOR_START = 900;
+      const INTERIOR_SPREAD = 1550;
+      const INTERIOR_FADE = 700;
+
+      const TITLE_LINE1_START = 2250;
+      const TITLE_LINE2_START = 2500;
+      const TITLE_FADE = 1100;
+
+      const PULSE_START = 3450;
+      const PULSE_RAMP = 1100;
+      const PULSE_CYCLE = 2150;
+      const PULSE_MAX_AMP = 0.024;
+
+      const introScreen = document.getElementById('intro-screen');
+      const terminalGhost = document.getElementById('terminal-ghost');
+      const terminalLive = document.getElementById('terminal-live');
+      const openBtn = document.getElementById('open-btn');
+      const heartScreen = document.getElementById('heart-screen');
+      const canvas = document.getElementById('heart-canvas');
+      const replayBtn = document.getElementById('replay-btn');
+      const safeAreaProbe = document.getElementById('safe-area-probe');
+      const ctx = canvas.getContext('2d');
+
+      let fontsReadyPromise = null;
+      let bgMusic = null;
+      let musicAttempted = false;
+      let transitionStarted = false;
+      let heartActive = false;
+
+      let scene = null;
+      let rafId = null;
+      let animStartTime = 0;
+      let savedElapsed = 0;
+      let resizeTimer = null;
+      let lastViewportW = 0;
+      let lastViewportH = 0;
+      let lastDpr = 0;
+
+      // Deterministic PRNG (Mulberry32)
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function clamp(val, min, max) {
+        return val < min ? min : val > max ? max : val;
+      }
+
+      function easeOutCubic(t) {
+        const u = 1 - clamp(t, 0, 1);
+        return 1 - u * u * u;
+      }
+
+      function easeInOutSine(t) {
+        return 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
+      }
+
+      // Eagerly load all three required Google Fonts
+      function loadRequiredFonts() {
+        if (fontsReadyPromise) return fontsReadyPromise;
+
+        const fontPromises = [];
+        if (document.fonts && typeof document.fonts.load === 'function') {
+          fontPromises.push(
+            document.fonts.load('400 14px "JetBrains Mono"'),
+            document.fonts.load('500 13px "JetBrains Mono"'),
+            document.fonts.load('400 12px "Inter"'),
+            document.fonts.load('500 12px "Inter"'),
+            document.fonts.load('600 12px "Inter"'),
+            document.fonts.load('italic 500 32px "Cormorant Garamond"', 'Я тебе кохаю, Полічка')
+          );
+        }
+
+        const waitAll = Promise.allSettled(fontPromises).then(() =>
+          document.fonts && document.fonts.ready ? document.fonts.ready : undefined
+        );
+
+        const timeout = new Promise((resolve) => setTimeout(resolve, 4500));
+        fontsReadyPromise = Promise.race([waitAll, timeout]);
+        return fontsReadyPromise;
+      }
+
+      // Optional background music, triggered strictly inside the button click handler
+      function tryStartMusic() {
+        if (musicAttempted) return;
+        musicAttempted = true;
+        try {
+          const audio = new Audio();
+          audio.loop = true;
+          audio.preload = 'none';
+          audio.volume = 0.55;
+          audio.addEventListener(
+            'error',
+            () => {
+              bgMusic = null;
+            },
+            { once: true }
+          );
+          audio.src = './music.mp3';
+          bgMusic = audio;
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              bgMusic = null;
+            });
+          }
+        } catch (_) {
+          bgMusic = null;
+        }
+      }
+
+      // Screen 1: Typewriter intro
+      function buildGhostLayout() {
+        terminalGhost.innerHTML = '';
+        for (const item of INTRO_LINES) {
+          const div = document.createElement('div');
+          div.className = 'term-line is-' + item.kind;
+          div.textContent = item.text || ' ';
+          terminalGhost.appendChild(div);
+        }
+      }
+
+      function runTypewriter() {
+        buildGhostLayout();
+        terminalLive.innerHTML = '';
+
+        const lineEls = INTRO_LINES.map((item) => {
+          const div = document.createElement('div');
+          div.className = 'term-line is-' + item.kind;
+          terminalLive.appendChild(div);
+          return div;
+        });
+
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        cursor.setAttribute('aria-hidden', 'true');
+
+        let lineIdx = 0;
+        let charIdx = 0;
+        let startedReveal = false;
+
+        function attachCursor(el) {
+          if (cursor.parentNode !== el) {
+            el.appendChild(cursor);
+          }
+        }
+
+        function step() {
+          if (transitionStarted) return;
+
+          if (lineIdx >= INTRO_LINES.length) {
+            const last = lineEls[lineEls.length - 1];
+            attachCursor(last);
+            if (!startedReveal) {
+              startedReveal = true;
+              openBtn.classList.add('is-ready');
+            }
+            return;
+          }
+
+          const current = INTRO_LINES[lineIdx];
+          const el = lineEls[lineIdx];
+
+          if (current.kind === 'gap') {
+            lineIdx += 1;
+            charIdx = 0;
+            setTimeout(step, 180);
+            return;
+          }
+
+          if (charIdx <= current.text.length) {
+            el.textContent = current.text.slice(0, charIdx);
+            attachCursor(el);
+            charIdx += 1;
+            const delay = current.kind === 'meta' ? 12 : 18;
+            setTimeout(step, delay);
+          } else {
+            lineIdx += 1;
+            charIdx = 0;
+            const pause = current.kind === 'meta' ? 100 : 140;
+            setTimeout(step, pause);
+          }
+        }
+
+        setTimeout(step, 120);
+      }
+
+      // Read safe-area insets in CSS px
+      function getSafeInsets() {
+        const s = window.getComputedStyle(safeAreaProbe);
+        return {
+          top: parseFloat(s.paddingTop) || 0,
+          right: parseFloat(s.paddingRight) || 0,
+          bottom: parseFloat(s.paddingBottom) || 0,
+          left: parseFloat(s.paddingLeft) || 0
+        };
+      }
+
+      // Parametric heart contour (720 points)
+      function buildHeartGeometry(viewW, viewH) {
+        const insets = getSafeInsets();
+        const safeLeft = insets.left;
+        const safeTop = insets.top;
+        const safeW = Math.max(120, viewW - insets.left - insets.right);
+        const safeH = Math.max(120, viewH - insets.top - insets.bottom);
+        const isNarrow = safeW < 520;
+
+        const padX = isNarrow ? Math.max(16, safeW * 0.045) : Math.max(44, safeW * 0.075);
+        const padTop = isNarrow ? Math.max(26, safeH * 0.055) : Math.max(34, safeH * 0.06);
+        const padBottom = isNarrow ? Math.max(66, safeH * 0.09) : Math.max(54, safeH * 0.08);
+
+        const availW = Math.max(100, (safeW - padX * 2) / HEART_PULSE_RESERVE);
+        const availH = Math.max(100, (safeH - padTop - padBottom) / HEART_PULSE_RESERVE);
+
+        const rawPoints = [];
+        let rawMinX = Infinity;
+        let rawMaxX = -Infinity;
+        let rawMinY = Infinity;
+        let rawMaxY = -Infinity;
+
+        for (let i = 0; i < HEART_SAMPLES; i += 1) {
+          const t = (i / HEART_SAMPLES) * Math.PI * 2;
+          const sinT = Math.sin(t);
+          const x = 16 * sinT * sinT * sinT;
+          const y = -(
+            13 * Math.cos(t) -
+            5 * Math.cos(2 * t) -
+            2 * Math.cos(3 * t) -
+            Math.cos(4 * t)
+          );
+          rawPoints.push({ x, y });
+          if (x < rawMinX) rawMinX = x;
+          if (x > rawMaxX) rawMaxX = x;
+          if (y < rawMinY) rawMinY = y;
+          if (y > rawMaxY) rawMaxY = y;
+        }
+
+        const rawW = rawMaxX - rawMinX;
+        const rawH = rawMaxY - rawMinY;
+        const scale = Math.min(availW / rawW, availH / rawH);
+
+        const rawCenterX = (rawMinX + rawMaxX) * 0.5;
+        const rawCenterY = (rawMinY + rawMaxY) * 0.5;
+
+        const targetCenterX = safeLeft + safeW * 0.5;
+        const targetCenterY = safeTop + padTop + (safeH - padTop - padBottom) * 0.5;
+
+        const points = rawPoints.map((p) => ({
+          x: targetCenterX + (p.x - rawCenterX) * scale,
+          y: targetCenterY + (p.y - rawCenterY) * scale
+        }));
+
+        const segments = [];
+        for (let i = 0; i < HEART_SAMPLES; i += 1) {
+          segments.push([points[i], points[(i + 1) % HEART_SAMPLES]]);
+        }
+
+        const width = rawW * scale;
+        const height = rawH * scale;
+        const minX = targetCenterX - width * 0.5;
+        const maxX = targetCenterX + width * 0.5;
+        const minY = targetCenterY - height * 0.5;
+        const maxY = targetCenterY + height * 0.5;
+
+        // Optical center of the heart's mass (slightly above geometric bbox midpoint)
+        const titleCX = targetCenterX;
+        const titleCY = targetCenterY + (-0.5 - rawCenterY) * scale;
+
+        return {
+          viewW,
+          viewH,
+          cx: targetCenterX,
+          cy: targetCenterY,
+          titleCX,
+          titleCY,
+          minX,
+          maxX,
+          minY,
+          maxY,
+          width,
+          height,
+          scale,
+          points,
+          segments
+        };
+      }
+
+      // Scanline intersections using even-odd rule (preserves upper cleft accurately)
+      function getIntervalsAtY(segments, y) {
+        const xs = [];
+        for (let i = 0; i < segments.length; i += 1) {
+          const p1 = segments[i][0];
+          const p2 = segments[i][1];
+          if ((p1.y <= y && p2.y > y) || (p2.y <= y && p1.y > y)) {
+            const ratio = (y - p1.y) / (p2.y - p1.y);
+            xs.push(p1.x + ratio * (p2.x - p1.x));
+          }
+        }
+        xs.sort((a, b) => a - b);
+        const intervals = [];
+        for (let i = 0; i + 1 < xs.length; i += 2) {
+          if (xs[i + 1] > xs[i]) {
+            intervals.push([xs[i], xs[i + 1]]);
+          }
+        }
+        return intervals;
+      }
+
+      function intersectIntervalSets(setA, setB) {
+        const out = [];
+        for (let i = 0; i < setA.length; i += 1) {
+          const a = setA[i];
+          for (let j = 0; j < setB.length; j += 1) {
+            const b = setB[j];
+            const l = a[0] > b[0] ? a[0] : b[0];
+            const r = a[1] < b[1] ? a[1] : b[1];
+            if (r > l) {
+              out.push([l, r]);
+            }
+          }
+        }
+        return out;
+      }
+
+      // Check whether a padded rectangle overlaps the exclusion ellipse
+      function boxHitsEllipse(x1, y1, x2, y2, cx, cy, rx, ry) {
+        const closestX = clamp(cx, x1, x2);
+        const closestY = clamp(cy, y1, y2);
+        const dx = (closestX - cx) / rx;
+        const dy = (closestY - cy) / ry;
+        return dx * dx + dy * dy <= 1;
+      }
+
+      // Minimum Euclidean distance from a point to the 720-point heart contour
+      function distanceToContour(x, y, points) {
+        let minD2 = Infinity;
+        for (let i = 0; i < points.length; i += 2) {
+          const dx = x - points[i].x;
+          const dy = y - points[i].y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < minD2) minD2 = d2;
+        }
+        return Math.sqrt(minD2);
+      }
+
+      function pickColor(rng) {
+        let roll = rng() * 100;
+        for (let i = 0; i < PALETTE.length; i += 1) {
+          roll -= PALETTE[i].weight;
+          if (roll <= 0) return PALETTE[i].color;
+        }
+        return PALETTE[0].color;
+      }
+
+      function shuffle(arr, rng) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function buildDedication(ctx, geom) {
+        let fontSize = clamp(geom.width * 0.082, 21, 52);
+        ctx.font = `italic 500 ${fontSize}px ${TITLE_FONT_FAMILY}`;
+        let w1 = ctx.measureText(DEDICATION_LINE_1).width;
+        let w2 = ctx.measureText(DEDICATION_LINE_2).width;
+        let maxW = Math.max(w1, w2);
+
+        const maxAllowedW = geom.width * 0.45;
+        if (maxW > maxAllowedW) {
+          fontSize = fontSize * (maxAllowedW / maxW);
+          ctx.font = `italic 500 ${fontSize}px ${TITLE_FONT_FAMILY}`;
+          w1 = ctx.measureText(DEDICATION_LINE_1).width;
+          w2 = ctx.measureText(DEDICATION_LINE_2).width;
+          maxW = Math.max(w1, w2);
+        }
+
+        const m1 = ctx.measureText(DEDICATION_LINE_1);
+        const m2 = ctx.measureText(DEDICATION_LINE_2);
+        const asc1 = m1.actualBoundingBoxAscent || fontSize * 0.72;
+        const desc1 = m1.actualBoundingBoxDescent || fontSize * 0.22;
+        const asc2 = m2.actualBoundingBoxAscent || fontSize * 0.72;
+        const desc2 = m2.actualBoundingBoxDescent || fontSize * 0.22;
+
+        const lineGap = fontSize * 1.16;
+        const y1 = geom.titleCY - lineGap * 0.46;
+        const y2 = geom.titleCY + lineGap * 0.54;
+
+        // Visual height from top of line 1 to bottom of line 2
+        const topEdge = y1 - asc1;
+        const bottomEdge = y2 + desc2;
+        const visualCenterY = (topEdge + bottomEdge) * 0.5;
+        const shiftY = geom.titleCY - visualCenterY;
+
+        const finalY1 = y1 + shiftY;
+        const finalY2 = y2 + shiftY;
+
+        const blockHalfH = (bottomEdge - topEdge) * 0.5;
+        const rx = maxW * 0.5 + fontSize * 0.42;
+        const ry = blockHalfH + fontSize * 0.36;
+
+        return {
+          fontSize,
+          font: `italic 500 ${fontSize.toFixed(2)}px ${TITLE_FONT_FAMILY}`,
+          cx: geom.titleCX,
+          cy: geom.titleCY,
+          y1: finalY1,
+          y2: finalY2,
+          rx,
+          ry,
+          desc1,
+          asc2
+        };
+      }
+
+      function packMosaicWords(ctx, geom, dedication) {
+        const rng = createRng(20261227);
+        const rowStep = clamp(geom.height / 25, 12.2, 20.0);
+        const edgePad = clamp(geom.width * 0.004, 1.5, 2.5);
+        const baseGap = Math.max(5.5, rowStep * 0.52);
+        const ellipsePad = Math.max(2, rowStep * 0.16);
+        const verticalMargin = Math.max(1.0, rowStep * 0.09);
+
+        const totalRows = Math.floor((geom.height - rowStep * 0.65) / rowStep);
+        const gridHeight = totalRows * rowStep;
+        const startY = geom.minY + (geom.height - gridHeight) * 0.5;
+
+        let bag = shuffle(PHRASES, rng);
+        let bagIdx = 0;
+
+        function nextPhraseList(avoidSet) {
+          if (bagIdx >= bag.length) {
+            bag = shuffle(PHRASES, rng);
+            bagIdx = 0;
+          }
+          const primary = bag[bagIdx];
+          bagIdx += 1;
+
+          // Build candidate list starting with primary, then shuffled rest
+          const rest = shuffle(PHRASES, rng).filter((p) => p !== primary);
+          const ordered = [primary, ...rest];
+          if (avoidSet && avoidSet.size > 0) {
+            const preferred = ordered.filter((p) => !avoidSet.has(p));
+            const fallback = ordered.filter((p) => avoidSet.has(p));
+            return preferred.concat(fallback);
+          }
+          return ordered;
+        }
+
+        function measurePhrase(text, fontSize, weight) {
+          const font = `${weight} ${fontSize.toFixed(2)}px ${MOSAIC_FONT_FAMILY}`;
+          ctx.font = font;
+          const m = ctx.measureText(text);
+          const asc = m.actualBoundingBoxAscent || fontSize * 0.78;
+          const desc = m.actualBoundingBoxDescent || fontSize * 0.22;
+          return { width: m.width, asc, desc, font };
+        }
+
+        const words = [];
+        let prevRowPhrases = new Set();
+
+        for (let r = 0; r < totalRows; r += 1) {
+          const yTop = startY + r * rowStep;
+          const yBottom = yTop + rowStep;
+          const yMid = (yTop + yBottom) * 0.5;
+
+          // Compute exact horizontal intervals across TOP, CENTER, and BOTTOM of the row band
+          const iTop = getIntervalsAtY(geom.segments, yTop + verticalMargin * 0.5);
+          const iMid = getIntervalsAtY(geom.segments, yMid);
+          const iBot = getIntervalsAtY(geom.segments, yBottom - verticalMargin * 0.5);
+
+          let safeIntervals = intersectIntervalSets(intersectIntervalSets(iTop, iMid), iBot);
+
+          // Apply tiny inner edge inset so glyphs sit comfortably inside the 720-pt clip
+          safeIntervals = safeIntervals
+            .map(([l, rEdge]) => [l + edgePad, rEdge - edgePad])
+            .filter(([l, rEdge]) => rEdge - l > rowStep * 1.4);
+
+          if (safeIntervals.length === 0) {
+            prevRowPhrases = new Set();
+            continue;
+          }
+
+          // Split intervals around the mathematical central exclusion ellipse (single pad)
+          const closestEllipseY = clamp(dedication.cy, yTop, yBottom);
+          const dyE = Math.abs(closestEllipseY - dedication.cy);
+          const effRy = dedication.ry + ellipsePad;
+          const effRx = dedication.rx + ellipsePad;
+          const segmentsWithMeta = [];
+
+          if (dyE < effRy) {
+            const chordHalfW = effRx * Math.sqrt(Math.max(0, 1 - (dyE / effRy) * (dyE / effRy)));
+            const fLeft = dedication.cx - chordHalfW;
+            const fRight = dedication.cx + chordHalfW;
+
+            for (const [l, rEdge] of safeIntervals) {
+              if (fRight <= l || fLeft >= rEdge) {
+                segmentsWithMeta.push({ l, r: rEdge, touchesEllipseLeft: false, touchesEllipseRight: false });
+              } else {
+                if (fLeft > l + rowStep * 1.2) {
+                  segmentsWithMeta.push({ l, r: fLeft, touchesEllipseLeft: false, touchesEllipseRight: true });
+                }
+                if (rEdge > fRight + rowStep * 1.2) {
+                  segmentsWithMeta.push({ l: fRight, r: rEdge, touchesEllipseLeft: true, touchesEllipseRight: false });
+                }
+              }
+            }
+          } else {
+            for (const [l, rEdge] of safeIntervals) {
+              segmentsWithMeta.push({ l, r: rEdge, touchesEllipseLeft: false, touchesEllipseRight: false });
+            }
+          }
+
+          const currentRowPhrases = new Set();
+
+          for (let sIdx = 0; sIdx < segmentsWithMeta.length; sIdx += 1) {
+            const seg = segmentsWithMeta[sIdx];
+            const segW = seg.r - seg.l;
+            if (segW < rowStep * 1.4) continue;
+
+            const isOuterLeftSeg = sIdx === 0;
+            const isOuterRightSeg = sIdx === segmentsWithMeta.length - 1;
+
+            const placedInSeg = [];
+            let cursor = seg.l;
+            let lastPhraseInSeg = '';
+
+            while (cursor < seg.r) {
+              const remaining = seg.r - cursor;
+              if (remaining < rowStep * 1.35) break;
+
+              const avoid = new Set(prevRowPhrases);
+              if (lastPhraseInSeg) avoid.add(lastPhraseInSeg);
+
+              const candidates = nextPhraseList(avoid);
+              const sizeFactor = 0.62 + rng() * 0.13;
+              let fontSize = rowStep * sizeFactor;
+              const weightRoll = rng();
+              const weight = weightRoll > 0.86 ? 600 : weightRoll > 0.42 ? 500 : 400;
+
+              let chosen = null;
+
+              // First pass: try candidate phrases at target size within the safe segment
+              for (let c = 0; c < candidates.length; c += 1) {
+                const phrase = candidates[c];
+                let m = measurePhrase(phrase, fontSize, weight);
+                let finalSize = fontSize;
+                if (m.asc + m.desc > rowStep - verticalMargin * 1.8) {
+                  const shrink = (rowStep - verticalMargin * 1.8) / (m.asc + m.desc);
+                  finalSize = fontSize * shrink;
+                  m = measurePhrase(phrase, finalSize, weight);
+                }
+
+                if (m.width <= remaining && m.asc + m.desc <= rowStep - verticalMargin * 1.4) {
+                  const boxY1 = yMid - (m.asc + m.desc) * 0.5;
+                  const boxY2 = yMid + (m.asc + m.desc) * 0.5;
+                  if (
+                    !boxHitsEllipse(
+                      cursor,
+                      boxY1,
+                      cursor + m.width,
+                      boxY2,
+                      dedication.cx,
+                      dedication.cy,
+                      dedication.rx,
+                      dedication.ry
+                    )
+                  ) {
+                    chosen = { phrase, ...m, fontSize: finalSize, weight };
+                    break;
+                  }
+                }
+              }
+
+              // Second pass: try shorter phrases slightly smaller if narrow tail remains
+              if (!chosen && remaining >= rowStep * 1.4) {
+                const minFontSize = rowStep * 0.57;
+                const shortCandidates = candidates
+                  .slice()
+                  .sort(
+                    (a, b) =>
+                      (a === lastPhraseInSeg ? 2 : avoid.has(a) ? 1 : 0) -
+                        (b === lastPhraseInSeg ? 2 : avoid.has(b) ? 1 : 0) ||
+                      a.length - b.length
+                  );
+                for (let c = 0; c < Math.min(10, shortCandidates.length); c += 1) {
+                  const phrase = shortCandidates[c];
+                  const m = measurePhrase(phrase, minFontSize, 400);
+                  if (m.width <= remaining && m.asc + m.desc <= rowStep - verticalMargin * 1.4) {
+                    const boxY1 = yMid - (m.asc + m.desc) * 0.5;
+                    const boxY2 = yMid + (m.asc + m.desc) * 0.5;
+                    if (
+                      !boxHitsEllipse(
+                        cursor,
+                        boxY1,
+                        cursor + m.width,
+                        boxY2,
+                        dedication.cx,
+                        dedication.cy,
+                        dedication.rx,
+                        dedication.ry
+                      )
+                    ) {
+                      chosen = { phrase, ...m, fontSize: minFontSize, weight: 400 };
+                      break;
+                    }
+                  }
+                }
+              }
+
+              if (!chosen) break;
+
+              placedInSeg.push({
+                text: chosen.phrase,
+                x: cursor,
+                y: yMid,
+                width: chosen.width,
+                asc: chosen.asc,
+                desc: chosen.desc,
+                font: chosen.font,
+                fontSize: chosen.fontSize,
+                color: pickColor(rng),
+                baseAlpha: 0.52 + rng() * 0.44,
+                shimmerPhase: rng() * Math.PI * 2,
+                shimmerSpeed: 0.65 + rng() * 0.75,
+                shimmerAmp: 0.03 + rng() * 0.06,
+                row: r,
+                jitter: rng()
+              });
+
+              lastPhraseInSeg = chosen.phrase;
+              currentRowPhrases.add(chosen.phrase);
+              cursor += chosen.width + baseGap;
+            }
+
+            if (placedInSeg.length === 0) continue;
+
+            // Distribute leftover horizontal space gracefully inside [seg.l, seg.r]
+            const usedWordsW = placedInSeg.reduce((acc, w) => acc + w.width, 0);
+            const totalBaseGaps = (placedInSeg.length - 1) * baseGap;
+            const slack = Math.max(0, segW - (usedWordsW + totalBaseGaps));
+
+            let extraPerGap = 0;
+            if (placedInSeg.length > 1 && slack > 0) {
+              const maxExtraPerGap = baseGap * 0.95;
+              extraPerGap = Math.min(slack / (placedInSeg.length - 1), maxExtraPerGap);
+            }
+            const remainingSlack = Math.max(0, slack - extraPerGap * (placedInSeg.length - 1));
+
+            let startOffset = 0;
+            if (seg.touchesEllipseRight && !seg.touchesEllipseLeft) {
+              // Left flank: hug outer heart edge cleanly
+              startOffset = Math.min(remainingSlack * 0.12, 2);
+            } else if (seg.touchesEllipseLeft && !seg.touchesEllipseRight) {
+              // Right flank: hug outer heart edge cleanly
+              startOffset = Math.max(0, remainingSlack - Math.min(remainingSlack * 0.12, 2));
+            } else {
+              // Full row or centered lobe segment
+              startOffset = remainingSlack * 0.5;
+            }
+
+            let runX = seg.l + startOffset;
+            for (let i = 0; i < placedInSeg.length; i += 1) {
+              const word = placedInSeg[i];
+              const candidateX = clamp(runX, seg.l, seg.r - word.width);
+              const wordY1 = yMid - (word.asc + word.desc) * 0.5;
+              const wordY2 = yMid + (word.asc + word.desc) * 0.5;
+
+              // Final safety invariant against the actual un-padded dedication ellipse
+              if (
+                boxHitsEllipse(
+                  candidateX,
+                  wordY1,
+                  candidateX + word.width,
+                  wordY2,
+                  dedication.cx,
+                  dedication.cy,
+                  dedication.rx,
+                  dedication.ry
+                )
+              ) {
+                runX += word.width + baseGap + extraPerGap;
+                continue;
+              }
+
+              word.x = candidateX;
+              word.cx = candidateX + word.width * 0.5;
+              word.baselineY = yMid + (word.asc - word.desc) * 0.5;
+              word.distToContour = Math.min(
+                distanceToContour(candidateX, yMid, geom.points),
+                distanceToContour(candidateX + word.width, yMid, geom.points),
+                distanceToContour(word.cx, yMid, geom.points)
+              );
+
+              const isLeftEdgeWord = isOuterLeftSeg && i === 0;
+              const isRightEdgeWord = isOuterRightSeg && i === placedInSeg.length - 1;
+              word.isContour =
+                isLeftEdgeWord ||
+                isRightEdgeWord ||
+                r <= 1 ||
+                r >= totalRows - 2 ||
+                word.distToContour <= rowStep * 0.95;
+
+              if (word.isContour) {
+                word.baseAlpha = Math.max(0.66, word.baseAlpha);
+              }
+
+              words.push(word);
+              runX += word.width + baseGap + extraPerGap;
+            }
+          }
+
+          prevRowPhrases = currentRowPhrases;
+        }
+
+        // Assign smooth staggered reveal delays: contour first, interior inward wave second
+        let maxInteriorDist = 1;
+        for (const w of words) {
+          if (!w.isContour && w.distToContour > maxInteriorDist) {
+            maxInteriorDist = w.distToContour;
+          }
+        }
+
+        for (const w of words) {
+          if (w.isContour) {
+            // Symmetric flow starting from top cleft (angle = -PI/2) down both halves to bottom tip
+            const angle = Math.atan2(w.y - geom.cy, w.cx - geom.cx);
+            let distFromTop = Math.abs(angle - (-Math.PI * 0.5));
+            if (distFromTop > Math.PI) distFromTop = Math.PI * 2 - distFromTop;
+            const norm = clamp(distFromTop / Math.PI, 0, 1);
+            w.delay = CONTOUR_START + norm * CONTOUR_SPREAD + w.jitter * 120;
+            w.fadeDuration = CONTOUR_FADE;
+          } else {
+            const normDist = clamp(w.distToContour / maxInteriorDist, 0, 1);
+            w.delay = INTERIOR_START + normDist * INTERIOR_SPREAD + w.jitter * 240;
+            w.fadeDuration = INTERIOR_FADE;
+          }
+        }
+
+        return words;
+      }
+
+      function traceHeartPath(ctx, points) {
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i += 1) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.closePath();
+      }
+
+      function getHeartbeatScale(elapsed) {
+        if (elapsed <= PULSE_START) return 1;
+        const ramp = easeInOutSine((elapsed - PULSE_START) / PULSE_RAMP);
+        const phase = ((elapsed - PULSE_START) % PULSE_CYCLE) / PULSE_CYCLE;
+
+        // Delicate organic lub-dub curve
+        let beat = 0;
+        if (phase < 0.14) {
+          beat = Math.sin((phase / 0.14) * Math.PI);
+        } else if (phase >= 0.19 && phase < 0.34) {
+          beat = 0.58 * Math.sin(((phase - 0.19) / 0.15) * Math.PI);
+        }
+        return 1 + beat * PULSE_MAX_AMP * ramp;
+      }
+
+      function buildScene() {
+        const viewW = window.innerWidth;
+        const viewH = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+        canvas.width = Math.max(1, Math.round(viewW * dpr));
+        canvas.height = Math.max(1, Math.round(viewH * dpr));
+        canvas.style.width = `${viewW}px`;
+        canvas.style.height = `${viewH}px`;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const geom = buildHeartGeometry(viewW, viewH);
+        const dedication = buildDedication(ctx, geom);
+        const words = packMosaicWords(ctx, geom, dedication);
+
+        scene = { viewW, viewH, dpr, geom, dedication, words };
+        lastViewportW = viewW;
+        lastViewportH = viewH;
+        lastDpr = dpr;
+      }
+
+      function drawFrame(now) {
+        if (!heartActive || !scene) {
+          rafId = null;
+          return;
+        }
+
+        const elapsed = now - animStartTime;
+        const { viewW, viewH, dpr, geom, dedication, words } = scene;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, viewW, viewH);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        const pulseScale = getHeartbeatScale(elapsed);
+        const tSec = elapsed * 0.001;
+
+        ctx.save();
+        ctx.translate(geom.cx, geom.cy);
+        ctx.scale(pulseScale, pulseScale);
+        ctx.translate(-geom.cx, -geom.cy);
+
+        // Strict hardware clip along the 720-point parametric heart contour
+        traceHeartPath(ctx, geom.points);
+        ctx.clip();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = 'transparent';
+
+        for (let i = 0; i < words.length; i += 1) {
+          const w = words[i];
+          const local = (elapsed - w.delay) / w.fadeDuration;
+          if (local <= 0) continue;
+
+          const appear = easeOutCubic(local);
+          let alpha = w.baseAlpha * appear;
+          if (elapsed > PULSE_START) {
+            const breathe =
+              Math.sin(tSec * w.shimmerSpeed + w.shimmerPhase) * w.shimmerAmp;
+            alpha = clamp(alpha + breathe, 0.22, 0.98);
+          }
+
+          ctx.globalAlpha = alpha;
+          ctx.font = w.font;
+          ctx.fillStyle = w.color;
+
+          if (appear < 0.999) {
+            const s = 0.93 + 0.07 * appear;
+            ctx.save();
+            ctx.translate(w.cx, w.y);
+            ctx.scale(s, s);
+            ctx.fillText(w.text, w.x - w.cx, w.baselineY - w.y);
+            ctx.restore();
+          } else {
+            ctx.fillText(w.text, w.x, w.baselineY);
+          }
+        }
+
+        // Central dedication: strictly NO glow, NO shadowBlur, NO dark oval backdrop
+        const l1Alpha = easeOutCubic((elapsed - TITLE_LINE1_START) / TITLE_FADE);
+        const l2Alpha = easeOutCubic((elapsed - TITLE_LINE2_START) / TITLE_FADE);
+
+        if (l1Alpha > 0 || l2Alpha > 0) {
+          ctx.font = dedication.font;
+          ctx.fillStyle = DEDICATION_COLOR;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          ctx.shadowBlur = 0;
+          ctx.shadowColor = 'transparent';
+
+          if (l1Alpha > 0) {
+            ctx.globalAlpha = l1Alpha;
+            ctx.fillText(DEDICATION_LINE_1, dedication.cx, dedication.y1);
+          }
+          if (l2Alpha > 0) {
+            ctx.globalAlpha = l2Alpha;
+            ctx.fillText(DEDICATION_LINE_2, dedication.cx, dedication.y2);
+          }
+        }
+
+        ctx.restore();
+
+        savedElapsed = elapsed;
+        rafId = requestAnimationFrame(drawFrame);
+      }
+
+      function startLoop(resetTimeline) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        const now = performance.now();
+        animStartTime = resetTimeline ? now : now - savedElapsed;
+        if (resetTimeline) savedElapsed = 0;
+        rafId = requestAnimationFrame(drawFrame);
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function handleResize() {
+        if (!heartActive) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        if (w === lastViewportW && h === lastViewportH && dpr === lastDpr) return;
+
+        const prevElapsed = savedElapsed;
+        buildScene();
+        savedElapsed = prevElapsed;
+        startLoop(false);
+      }
+
+      function scheduleResize() {
+        if (resizeTimer !== null) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          resizeTimer = null;
+          handleResize();
+        }, 150);
+      }
+
+      // Strictly button-only transition
+      openBtn.addEventListener('click', () => {
+        if (transitionStarted) return;
+        transitionStarted = true;
+
+        // Start optional audio strictly inside the user gesture handler
+        tryStartMusic();
+
+        introScreen.classList.add('is-hidden');
+        introScreen.setAttribute('aria-hidden', 'true');
+        heartScreen.classList.add('is-active');
+        heartScreen.setAttribute('aria-hidden', 'false');
+
+        loadRequiredFonts().then(() => {
+          heartActive = true;
+          buildScene();
+          startLoop(true);
+          setTimeout(() => {
+            if (heartActive) replayBtn.classList.add('is-visible');
+          }, 900);
+        });
+      });
+
+      replayBtn.addEventListener('click', () => {
+        if (!heartActive || !scene) return;
+        startLoop(true);
+      });
+
+      window.addEventListener('resize', scheduleResize, { passive: true });
+      window.addEventListener('orientationchange', scheduleResize, { passive: true });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!heartActive) return;
+        if (document.hidden) {
+          stopLoop();
+        } else {
+          startLoop(false);
+        }
+      });
+
+      // Kick off font loading immediately so fonts are ready before user clicks
+      loadRequiredFonts();
+      runTypewriter();
+    })();
+  </script>
+</body>
+</html>
