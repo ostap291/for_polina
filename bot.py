@@ -81,30 +81,30 @@ COMPLIMENTS: List[str] = [
 OPEN_WHEN_ITEMS: Dict[str, Tuple[str, str]] = {
     "miss": (
         "коли сумуєш",
-        "Кошеня, якщо ти зараз сумуєш - заплющ очі на секунду й уяви, що я міцно тебе обіймаю. "
-        "Я теж дуже за тобою сумую і вже рахую час до нашої зустрічі 🤍",
+        "кошеня, якщо зараз сумуєш, просто згадай, що я дуже сильно тебе люблю і теж за тобою скучаю. "
+        "скоро обійму тебе міцно 🤍",
     ),
     "tired": (
         "коли втомилась",
-        "Любима, зроби паузу, видихни й не бери на себе сьогодні зайвого. "
-        "Ти і так молодець і встигаєш більше, ніж здається. Можна просто сховатись під плед, а я завжди на твоєму боці 🌙",
+        "любима, не муч себе сьогодні, трохи відпочинь і відклади все зайве. "
+        "ти в мене велика молодець, я завжди поруч 🌙",
     ),
     "sleep": (
         "коли не можеш заснути",
-        "Кіцюня, відклади всі тривожні думки на завтра. Уяви тихе нічне небо, теплу ковдру і те, що я поруч. "
-        "Спи спокійно, красуня, я оберігаю твій сон ✨",
+        "кіцюня, не крути зайві думки в голові, просто лягай зручніше і уяви, що я поруч. "
+        "солодких снів, красуня ✨",
     ),
     "smile": (
         "коли хочеш усміхнутись",
-        "Офіційне повідомлення: за версією мене ти визнана наймилішим кошеням у цьому всесвіті. "
-        "Усміхнись прямо зараз - ось так, ідеально 🤍",
+        "поля, просто хотів нагадати, що в тебе найгарніша усмішка і ти мені найважливіша. "
+        "усміхнись прямо зараз 🤍",
     ),
     "cat": (
         "коли потрібен котик",
         "  /\\_/\\\n"
-        " ( ^.^ )  мур-мур\n"
+        " ( ^.^ )  мур\n"
         "  > 🤍 <\n\n"
-        "Цей кишеньковий котик прийшов нагадати, що ти найкраща Полічка, і передав тобі обійми лапками 🐾",
+        "маленький котик для моєї кіцюні, щоб стало трохи тепліше 🐾",
     ),
 }
 
@@ -454,7 +454,7 @@ async def handle_together_cmd(message: Message) -> None:
 async def handle_openwhen_cmd(message: Message) -> None:
     remember_subscriber(message.chat.id)
     await message.answer(
-        "Обери конверт, який зараз хочеться відкрити 💌",
+        "обери конверт, який хочеш відкрити 💌",
         reply_markup=build_openwhen_keyboard(),
     )
 
@@ -510,7 +510,7 @@ async def cb_menu_compliment(callback: CallbackQuery) -> None:
 async def cb_menu_openwhen(callback: CallbackQuery) -> None:
     await safe_edit_or_send(
         callback,
-        "Обери конверт, який зараз хочеться відкрити 💌",
+        "обери конверт, який хочеш відкрити 💌",
         build_openwhen_keyboard(),
     )
     await callback.answer()
@@ -521,13 +521,13 @@ async def cb_openwhen_item(callback: CallbackQuery) -> None:
     key = (callback.data or "").split(":", 1)[1]
     item = OPEN_WHEN_ITEMS.get(key)
     if not item:
-        await callback.answer("Конверт не знайдено", show_alert=False)
+        await callback.answer("конверт не знайдено", show_alert=False)
         return
     title, body = item
     web_app_url = get_required_env("WEB_APP_URL")
     await safe_edit_or_send(
         callback,
-        f"💌 Відкрий, {title}\n\n{body}",
+        f"💌 відкрий, {title}\n\n{body}",
         build_openwhen_detail_keyboard(web_app_url),
     )
     await callback.answer()
