@@ -1491,6 +1491,61 @@
         togetherCounter.style.top = `${Math.min(desiredTop, maxTop)}px`;
       }
 
+      const SPARK_COLORS = ['#f4d5dc', '#ecbac4', '#e496a6', '#f8eef0'];
+      const sparks = [];
+      let lastFrameNow = 0;
+
+      function buildStars(viewW, viewH, geom, dedication) {
+        const rng = createRng(777);
+        const targetCount = viewW < 520 ? 24 : 32;
+        const stars = [];
+        let attempts = 0;
+        while (stars.length < targetCount && attempts < 220) {
+          attempts += 1;
+          const x = rng() * viewW;
+          const y = rng() * viewH;
+          // Keep the heart's central reading area completely calm and pure black
+          const dxD = (x - dedication.cx) / (dedication.rx * 1.45);
+          const dyD = (y - dedication.cy) / (dedication.ry * 1.65);
+          if (dxD * dxD + dyD * dyD < 1) continue;
+          // Slightly skip the immediate heart interior so stars frame the silhouette
+          const dxH = (x - geom.cx) / (geom.width * 0.44);
+          const dyH = (y - geom.cy) / (geom.height * 0.44);
+          if (dxH * dxH + dyH * dyH < 1) continue;
+
+          const isRose = rng() > 0.68;
+          stars.push({
+            x,
+            y,
+            r: 0.65 + rng() * 0.75,
+            baseAlpha: 0.1 + rng() * 0.2,
+            phase: rng() * Math.PI * 2,
+            speed: 0.35 + rng() * 0.55,
+            color: isRose ? '#e496a6' : '#f8eef0'
+          });
+        }
+        return stars;
+      }
+
+      function spawnLightDust(x, y) {
+        const count = 6 + Math.floor(Math.random() * 2);
+        const now = performance.now();
+        for (let i = 0; i < count; i += 1) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
+          const speed = 22 + Math.random() * 36;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 12,
+            r: 1.15 + Math.random() * 1.25,
+            color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
+            born: now,
+            life: 900 + Math.random() * 450
+          });
+        }
+      }
+
       function buildScene() {
         const viewW = window.innerWidth;
         const viewH = window.innerHeight;
@@ -1506,9 +1561,10 @@
         const geom = buildHeartGeometry(viewW, viewH);
         const dedication = buildDedication(ctx, geom);
         const words = packMosaicWords(ctx, geom, dedication);
+        const stars = buildStars(viewW, viewH, geom, dedication);
         updateCounterPosition(geom);
 
-        scene = { viewW, viewH, dpr, geom, dedication, words };
+        scene = { viewW, viewH, dpr, geom, dedication, words, stars };
         lastViewportW = viewW;
         lastViewportH = viewH;
         lastDpr = dpr;
@@ -1520,8 +1576,11 @@
           return;
         }
 
+        const dt = lastFrameNow ? Math.min((now - lastFrameNow) * 0.001, 0.05) : 0.016;
+        lastFrameNow = now;
+
         const elapsed = now - animStartTime;
-        const { viewW, viewH, dpr, geom, dedication, words } = scene;
+        const { viewW, viewH, dpr, geom, dedication, words, stars } = scene;
 
         // Rhythmic tactile pulses while the heart assembles from phrases
         for (let i = 0; i < ASSEMBLY_HAPTICS.length; i += 1) {
@@ -1543,8 +1602,26 @@
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, viewW, viewH);
 
-        const pulseScale = getHeartbeatScale(elapsed);
         const tSec = elapsed * 0.001;
+
+        // Subtle starry background framing the heart
+        const starFade = easeOutCubic(elapsed / 1600);
+        if (starFade > 0 && stars.length > 0) {
+          ctx.shadowBlur = 0;
+          ctx.shadowColor = 'transparent';
+          for (let i = 0; i < stars.length; i += 1) {
+            const st = stars[i];
+            const twinkle = 0.65 + 0.35 * Math.sin(tSec * st.speed + st.phase);
+            ctx.globalAlpha = st.baseAlpha * twinkle * starFade;
+            ctx.fillStyle = st.color;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        const pulseScale = getHeartbeatScale(elapsed);
 
         ctx.save();
         ctx.translate(geom.cx, geom.cy);
@@ -1612,6 +1689,33 @@
         }
 
         ctx.restore();
+
+        // Quiet dust-of-light sparks released on tap
+        if (sparks.length > 0) {
+          const drag = Math.pow(0.28, dt);
+          for (let i = sparks.length - 1; i >= 0; i -= 1) {
+            const p = sparks[i];
+            const age = now - p.born;
+            if (age >= p.life) {
+              sparks.splice(i, 1);
+              continue;
+            }
+            const u = age / p.life;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= drag;
+            p.vy *= drag;
+            p.vy -= 8 * dt;
+            const alpha = Math.sin(u * Math.PI) * (1 - u * 0.35) * 0.82;
+            const r = p.r * (1 - u * 0.45);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, Math.max(0.4, r), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
 
         savedElapsed = elapsed;
         rafId = requestAnimationFrame(drawFrame);
@@ -1725,6 +1829,7 @@
         if (!heartActive) return;
         if (e.target.closest('button')) return;
         hapticImpact('soft');
+        spawnLightDust(e.clientX, e.clientY);
         spawnTapNote(e.clientX, e.clientY);
       });
 
